@@ -5,21 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BoxLive - En Vivo</title>
     <style>
-        /* ESTILOS (Diseño oscuro de cabina profesional) */
         :root {
             --bg: #121212;
             --panel: #1E1E1E;
             --text: #FFFFFF;
-            --accent: #0B6E4F; /* Verde diamante BoxLive */
-            --accent-hover: #095A40;
+            --accent: #0B6E4F;
             --border: #333;
             --away: #E63946;
             --home: #457B9D;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); padding: 15px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 15px; padding-bottom: 50px; }
         
-        /* MARCADOR SUPERIOR */
         .scoreboard { display: flex; justify-content: space-between; background: var(--panel); border-radius: 10px; padding: 15px; border: 1px solid var(--border); margin-bottom: 20px; align-items: center; }
         .team { text-align: center; flex: 1; }
         .team-name { font-size: 1.2rem; font-weight: bold; }
@@ -30,13 +27,11 @@
         .inning { font-size: 1.2rem; font-weight: bold; color: #F4A261; }
         .outs { font-size: 0.9rem; color: #aaa; margin-top: 5px; }
 
-        /* ZONA DE JUGADA ACTUAL */
         .current-matchup { display: flex; gap: 15px; margin-bottom: 20px; }
         .player-card { background: var(--panel); flex: 1; padding: 15px; border-radius: 10px; border: 1px solid var(--border); text-align: center; }
         .player-role { font-size: 0.8rem; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
         .player-name { font-size: 1.2rem; font-weight: bold; margin-top: 5px; }
 
-        /* PALETA DE JUGADAS */
         .play-palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 20px; }
         .btn { background: var(--panel); color: white; border: 1px solid var(--border); padding: 15px 10px; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: all 0.2s; font-weight: bold; }
         .btn:hover { background: var(--accent); border-color: var(--accent); }
@@ -44,21 +39,22 @@
         .btn-special { background: #2A2A2A; color: #F4A261; border-color: #F4A261; }
         .btn-special:hover { background: #F4A261; color: #121212; }
 
-        /* HISTORIAL */
-        .history-box { background: var(--panel); border-radius: 10px; padding: 15px; border: 1px solid var(--border); }
+        .history-box, .chronicle-box { background: var(--panel); border-radius: 10px; padding: 15px; border: 1px solid var(--border); margin-bottom: 20px; }
         .history-title { font-size: 0.9rem; color: #aaa; margin-bottom: 10px; text-transform: uppercase; }
         .history-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
         .history-item { background: #111; padding: 10px; border-radius: 5px; font-size: 0.9rem; border-left: 3px solid var(--accent); }
+        
+        .chronicle-text { background: #111; padding: 15px; border-radius: 5px; font-size: 0.95rem; line-height: 1.5; color: #ddd; margin-bottom: 10px; white-space: pre-wrap; border: 1px dashed #555; }
         
         .action-buttons { display: flex; gap: 10px; margin-top: 20px; }
         .btn-action { flex: 1; padding: 15px; border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; }
         .btn-undo { background: #E63946; color: white; }
         .btn-finish { background: #0B6E4F; color: white; }
+        .btn-copy { background: #F4A261; color: #121212; width: 100%; padding: 10px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 10px;}
     </style>
 </head>
 <body>
 
-    <!-- MARCADOR -->
     <div class="scoreboard">
         <div class="team away">
             <div class="team-name">Leones</div>
@@ -74,7 +70,6 @@
         </div>
     </div>
 
-    <!-- JUGADOR ACTUAL -->
     <div class="current-matchup">
         <div class="player-card">
             <div class="player-role">Bateador Actual</div>
@@ -86,7 +81,6 @@
         </div>
     </div>
 
-    <!-- PALETA DE JUGADAS -->
     <div class="play-palette">
         <button class="btn" onclick="registrarJugada('Sencillo')">Sencillo (1B)</button>
         <button class="btn" onclick="registrarJugada('Doble')">Doble (2B)</button>
@@ -103,7 +97,6 @@
         <button class="btn btn-special" onclick="cambiarPitcher()">🔄 Cambio de Pitcher</button>
     </div>
 
-    <!-- HISTORIAL -->
     <div class="history-box">
         <div class="history-title">Últimas Jugadas</div>
         <ul class="history-list" id="history-list">
@@ -111,31 +104,35 @@
         </ul>
     </div>
 
-    <!-- ACCIONES FINALES -->
+    <!-- NUEVO MÓDULO: LA CRÓNICA -->
+    <div class="chronicle-box">
+        <div class="history-title">La Crónica (Resumen Automático)</div>
+        <div class="chronicle-text" id="chronicle-text">La crónica se generará aquí a medida que avance el partido...</div>
+        <button class="btn-copy" onclick="copiarAlPortapapeles()">📋 Copiar Crónica para WhatsApp</button>
+    </div>
+
     <div class="action-buttons">
         <button class="btn-action btn-undo" onclick="deshacer()">Deshacer Última</button>
         <button class="btn-action btn-finish" onclick="finalizarPartido()">Finalizar Partido</button>
     </div>
 
-    <!-- LÓGICA DE JAVASCRIPT -->
     <script>
-        // Estado del juego
         let gameState = {
             inning: 1,
-            mitad: 'Alta', // Alta o Baja
+            mitad: 'Alta',
             outs: 0,
             scoreAway: 0,
             scoreHome: 0,
             historial: []
         };
 
-        // Referencias al DOM
         const ui = {
             inning: document.getElementById('inning-display'),
             outs: document.getElementById('outs-display'),
             scoreAway: document.getElementById('score-away'),
             scoreHome: document.getElementById('score-home'),
-            historyList: document.getElementById('history-list')
+            historyList: document.getElementById('history-list'),
+            chronicle: document.getElementById('chronicle-text')
         };
 
         function actualizarUI() {
@@ -144,7 +141,7 @@
             ui.scoreAway.textContent = gameState.scoreAway;
             ui.scoreHome.textContent = gameState.scoreHome;
 
-            // Actualizar historial
+            // Historial visual
             ui.historyList.innerHTML = '';
             gameState.historial.slice().reverse().forEach(jugada => {
                 const li = document.createElement('li');
@@ -152,6 +149,29 @@
                 li.textContent = jugada;
                 ui.historyList.appendChild(li);
             });
+
+            generarCronica();
+        }
+
+        function generarCronica() {
+            if (gameState.historial.length === 0) {
+                ui.chronicle.textContent = "La crónica se generará aquí a medida que avance el partido...";
+                return;
+            }
+
+            let texto = `⚾ RESUMEN EN VIVO ⚾\n`;
+            texto += `Leones ${gameState.scoreAway} - Tigres ${gameState.scoreHome}\n`;
+            texto += `Inning: ${gameState.mitad} ${gameState.inning} (${gameState.outs} outs)\n\n`;
+            texto += `Lo más reciente:\n`;
+            
+            // Tomar las últimas 3 jugadas para el resumen
+            const ultimas = gameState.historial.slice(-3);
+            ultimas.forEach(j => {
+                texto += `• ${j}\n`;
+            });
+
+            texto += `\n#BoxLive #Narrando`;
+            ui.chronicle.textContent = texto;
         }
 
         function registrarJugada(tipo) {
@@ -165,10 +185,9 @@
                 gameState.outs++;
                 if (gameState.outs >= 3) {
                     cambiarInning();
-                    mensaje = `${gameState.mitad} ${gameState.inning}: Fin del inning (3 outs).`;
+                    mensaje = `Fin de la ${gameState.mitad} ${gameState.inning} (3 outs).`;
                 }
             } else {
-                // Para hits y errores, no sumamos outs aquí (simplificación para la demo)
                 mensaje = `${gameState.mitad} ${gameState.inning}: ${tipo} conectado.`;
             }
 
@@ -194,21 +213,27 @@
         function deshacer() {
             if (gameState.historial.length > 0) {
                 const ultima = gameState.historial.pop();
-                // Lógica simple de deshacer (en la versión real se recalcula todo desde las jugadas)
                 if (ultima.includes('Carrera anotada')) {
                     if (gameState.mitad === 'Alta') gameState.scoreAway--;
                     else gameState.scoreHome--;
                 }
-                // Aquí iría la lógica de restaurar outs e innings
                 actualizarUI();
             }
         }
 
-        function finalizarPartido() {
-            alert("Partido finalizado. Aquí se generará el Box Score y los resúmenes (Próximo paso).");
+        function copiarAlPortapapeles() {
+            const texto = ui.chronicle.textContent;
+            navigator.clipboard.writeText(texto).then(() => {
+                alert("¡Crónica copiada! Ya puedes pegarla en WhatsApp.");
+            }).catch(err => {
+                alert("Error al copiar. Selecciona el texto manualmente.");
+            });
         }
 
-        // Inicializar
+        function finalizarPartido() {
+            alert("Partido finalizado. Aquí se generará el Box Score completo (Próximo paso).");
+        }
+
         actualizarUI();
     </script>
 </body>
