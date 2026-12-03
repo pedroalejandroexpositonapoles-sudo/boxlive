@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BoxLive - Pro Edition</title>
-    <!-- Importamos html2canvas para generar la imagen -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         :root {
@@ -19,7 +18,7 @@
         #setup-screen h1 { text-align: center; margin-bottom: 20px; color: var(--accent); font-size: 1.8rem; }
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; color: #aaa; }
-        .form-group input, .form-group textarea { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid var(--border); background: #111; color: white; font-size: 1rem; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border-radius: 5px; border: 1px solid var(--border); background: #111; color: white; font-size: 1rem; }
         .form-row { display: flex; gap: 10px; }
         .form-row .form-group { flex: 1; }
         .btn-start { width: 100%; padding: 15px; background: var(--accent); color: white; border: none; border-radius: 5px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 10px; }
@@ -45,19 +44,21 @@
         .player-role { font-size: 0.8rem; color: #aaa; text-transform: uppercase; letter-spacing: 1px; }
         .player-name { font-size: 1.2rem; font-weight: bold; margin-top: 5px; }
 
-        /* EL DIAMANTE */
-        .diamond-container { flex: 1; display: flex; justify-content: center; align-items: center; background: var(--panel); border-radius: 10px; border: 1px solid var(--border); padding: 20px; position: relative; min-width: 200px; }
-        .diamond { width: 120px; height: 120px; background: #2A2A2A; transform: rotate(45deg); position: relative; border: 2px solid #444; }
-        .base { width: 25px; height: 25px; background: #444; position: absolute; border-radius: 3px; transition: background 0.3s; border: 1px solid #555; }
+        /* EL DIAMANTE CORREGIDO */
+        .diamond-container { flex: 1; display: flex; justify-content: center; align-items: center; background: var(--panel); border-radius: 10px; border: 1px solid var(--border); padding: 30px 20px; position: relative; min-width: 200px; }
+        .diamond-wrapper { width: 100px; height: 100px; position: relative; margin-top: 20px; }
+        .diamond { width: 100%; height: 100%; background: #2A2A2A; transform: rotate(45deg); position: absolute; border: 2px solid #444; }
+        .base { width: 18px; height: 18px; background: #444; position: absolute; border-radius: 2px; transition: all 0.3s; border: 1px solid #555; z-index: 2; }
         .base.occupied { background: var(--base); box-shadow: 0 0 10px var(--base); }
-        .base-1 { bottom: -12px; right: -12px; }
-        .base-2 { top: -12px; right: -12px; }
-        .base-3 { top: -12px; left: -12px; }
-        .home-plate { width: 20px; height: 20px; background: #fff; position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+        /* Posiciones exactas para que encajen en el rombo girado */
+        .base-1 { bottom: 0; right: 0; transform: translate(50%, 50%) rotate(45deg); }
+        .base-2 { top: 0; right: 0; transform: translate(50%, -50%) rotate(45deg); }
+        .base-3 { top: 0; left: 0; transform: translate(-50%, -50%) rotate(45deg); }
+        .home-plate { width: 16px; height: 16px; background: #fff; position: absolute; bottom: 0; left: 0; transform: translate(-50%, 50%) rotate(45deg); border-radius: 1px; z-index: 2; }
 
         /* BOTONES */
-        .play-palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 20px; }
-        .btn { background: var(--panel); color: white; border: 1px solid var(--border); padding: 15px 10px; border-radius: 8px; font-size: 1rem; cursor: pointer; font-weight: bold; transition: 0.2s;}
+        .play-palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 15px; }
+        .btn { background: var(--panel); color: white; border: 1px solid var(--border); padding: 12px 8px; border-radius: 8px; font-size: 0.95rem; cursor: pointer; font-weight: bold; transition: 0.2s;}
         .btn:hover { background: var(--accent); border-color: var(--accent); }
         .btn-special { background: #2A2A2A; color: var(--base); border-color: var(--base); }
         .btn-special:hover { background: var(--base); color: #121212; }
@@ -124,7 +125,8 @@
             </div>
             <!-- EL DIAMANTE -->
             <div class="diamond-container">
-                <div class="diamond">
+                <div class="diamond-wrapper">
+                    <div class="diamond"></div>
                     <div class="base base-1" id="b1"></div>
                     <div class="base base-2" id="b2"></div>
                     <div class="base base-3" id="b3"></div>
@@ -142,6 +144,8 @@
             <button class="btn" onclick="registrarJugada('Base por Bolas')">Base x Bolas (BB)</button>
             <button class="btn" onclick="registrarJugada('Out')">Out (Fly/Roll)</button>
             <button class="btn" onclick="registrarJugada('Error')">Error</button>
+            <button class="btn" onclick="registrarJugada('Doble Play')">Doble Play</button>
+            <button class="btn" onclick="registrarJugada('Triple Play')">Triple Play</button>
         </div>
 
         <div class="play-palette">
@@ -153,19 +157,10 @@
         <div class="stats-box">
             <div class="stats-title">Línea de Anotación</div>
             <table class="line-score">
-                <thead>
-                    <tr id="line-score-header">
-                        <th class="team-name">Equipo</th>
-                        <!-- Generado por JS -->
-                    </tr>
-                </thead>
+                <thead><tr id="line-score-header"><th class="team-name">Equipo</th></tr></thead>
                 <tbody>
-                    <tr id="line-score-away">
-                        <td class="team-name" id="ls-name-away">Visitante</td>
-                    </tr>
-                    <tr id="line-score-home">
-                        <td class="team-name" id="ls-name-home">Local</td>
-                    </tr>
+                    <tr id="line-score-away"><td class="team-name" id="ls-name-away">Visitante</td></tr>
+                    <tr id="line-score-home"><td class="team-name" id="ls-name-home">Local</td></tr>
                 </tbody>
             </table>
         </div>
@@ -189,8 +184,7 @@
         </div>
 
         <div class="chronicle-box">
-            <div class="stats-title">La Crónica (Resumen Automático)</div>
-            <!-- Esta es el área que se convertirá en imagen -->
+            <div class="stats-title">La Crónica (Resumen del Inning)</div>
             <div id="export-area">
                 <div class="chronicle-text" id="chronicle-text"></div>
             </div>
@@ -204,17 +198,18 @@
     </div>
 
     <script>
-        // --- ESTADO DEL JUEGO ---
         let gameState = {
             inning: 1, mitad: 'Alta', outs: 0, scoreAway: 0, scoreHome: 0,
-            bases: [false, false, false], // 1ra, 2da, 3ra
-            historial: [], config: {},
+            bases: [false, false, false],
+            historial: [], 
+            historialInningActual: [], // Para la crónica
+            config: {},
             stats: { away: { bateadores: [], pitchers: {} }, home: { bateadores: [], pitchers: {} } },
             lineScore: { away: [0,0,0,0,0,0,0,0,0], home: [0,0,0,0,0,0,0,0,0] }
         };
 
         let turnoBateador = 0;
-        let historialJugadas = []; // Para el botón de deshacer
+        let historialJugadas = []; 
 
         function iniciarPartido() {
             gameState.config = {
@@ -242,7 +237,6 @@
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('game-screen').style.display = 'block';
             
-            // Construir cabecera de la línea de anotación
             let headerHTML = '<th class="team-name">Equipo</th>';
             for(let i=1; i<=9; i++) headerHTML += `<th>${i}</th>`;
             headerHTML += '<th>C</th><th>H</th><th>E</th>';
@@ -267,7 +261,6 @@
             ui.scoreAway.textContent = gameState.scoreAway;
             ui.scoreHome.textContent = gameState.scoreHome;
 
-            // Actualizar Diamante
             ui.b1.className = gameState.bases[0] ? 'base base-1 occupied' : 'base base-1';
             ui.b2.className = gameState.bases[1] ? 'base base-2 occupied' : 'base base-2';
             ui.b3.className = gameState.bases[2] ? 'base base-3 occupied' : 'base base-3';
@@ -281,7 +274,6 @@
             ui.battingTitle.textContent = `Bateo - ${esAlta ? gameState.config.teamAway : gameState.config.teamHome}`;
             ui.pitchingTitle.textContent = `Pitcheo - ${esAlta ? gameState.config.teamHome : gameState.config.teamAway}`;
 
-            // Renderizar Tabla de Bateo
             const bateadoresActuales = esAlta ? gameState.stats.away.bateadores : gameState.stats.home.bateadores;
             ui.battingBody.innerHTML = '';
             bateadoresActuales.forEach(b => {
@@ -290,7 +282,6 @@
                 ui.battingBody.innerHTML += `<tr><td class="player-col">${b.nombre}</td><td>${b.AB}</td><td>${b.R}</td><td>${b.H}</td><td>${b.DB}</td><td>${b.TP}</td><td>${b.HR}</td><td>${b.RBI}</td><td>${b.BB}</td><td>${b.K}</td><td>${avgFormat}</td></tr>`;
             });
 
-            // Renderizar Tabla de Pitcheo
             const pitchersActuales = esAlta ? gameState.stats.home.pitchers : gameState.stats.away.pitchers;
             ui.pitchingBody.innerHTML = '';
             Object.values(pitchersActuales).forEach(p => {
@@ -298,14 +289,12 @@
                 ui.pitchingBody.innerHTML += `<tr><td class="player-col">${p.nombre}</td><td>${p.IP.toFixed(1)}</td><td>${p.H}</td><td>${p.R}</td><td>${p.ER}</td><td>${p.BB}</td><td>${p.K}</td><td>${era}</td></tr>`;
             });
 
-            // Renderizar Línea de Anotación
             let rowAway = `<td class="team-name">${gameState.config.teamAway}</td>`;
             let rowHome = `<td class="team-name">${gameState.config.teamHome}</td>`;
             for(let i=0; i<9; i++) {
                 rowAway += `<td>${gameState.lineScore.away[i] || '-'}</td>`;
                 rowHome += `<td>${gameState.lineScore.home[i] || '-'}</td>`;
             }
-            // Totales (C, H, E) - H y E los dejamos en 0 por simplicidad, C es el score
             rowAway += `<td><strong>${gameState.scoreAway}</strong></td><td>0</td><td>0</td>`;
             rowHome += `<td><strong>${gameState.scoreHome}</strong></td><td>0</td><td>0</td>`;
             document.getElementById('line-score-away').innerHTML = rowAway;
@@ -315,7 +304,6 @@
         }
 
         function registrarJugada(tipo) {
-            // Guardar estado anterior para Deshacer
             historialJugadas.push(JSON.parse(JSON.stringify(gameState)));
 
             const esAlta = gameState.mitad === 'Alta';
@@ -327,10 +315,11 @@
 
             let mensaje = `${gameState.mitad} ${gameState.inning}: ${bateadorActual.nombre} - ${tipo}`;
             let carrerasAnotadasEstaJugada = 0;
+            let esHit = false;
 
-            // --- LOGICA DE BASES Y JUGADAS ---
             if (tipo === 'Sencillo') {
                 bateadorActual.AB++; bateadorActual.H++; pitcherDefensor.H++;
+                esHit = true;
                 if(gameState.bases[2]) { carrerasAnotadasEstaJugada++; gameState.bases[2] = false; }
                 if(gameState.bases[1]) { gameState.bases[2] = true; gameState.bases[1] = false; }
                 if(gameState.bases[0]) { gameState.bases[1] = true; }
@@ -338,6 +327,7 @@
             } 
             else if (tipo === 'Doble') {
                 bateadorActual.AB++; bateadorActual.H++; bateadorActual.DB++; pitcherDefensor.H++;
+                esHit = true;
                 if(gameState.bases[2]) { carrerasAnotadasEstaJugada++; gameState.bases[2] = false; }
                 if(gameState.bases[1]) { carrerasAnotadasEstaJugada++; gameState.bases[1] = false; }
                 if(gameState.bases[0]) { gameState.bases[2] = true; gameState.bases[0] = false; }
@@ -345,17 +335,18 @@
             }
             else if (tipo === 'Triple') {
                 bateadorActual.AB++; bateadorActual.H++; bateadorActual.TP++; pitcherDefensor.H++;
+                esHit = true;
                 if(gameState.bases[0] || gameState.bases[1] || gameState.bases[2]) { carrerasAnotadasEstaJugada += gameState.bases.filter(b=>b).length; }
                 gameState.bases = [false, false, true];
             }
             else if (tipo === 'Home Run') {
                 bateadorActual.AB++; bateadorActual.H++; bateadorActual.HR++; pitcherDefensor.H++;
-                carrerasAnotadasEstaJugada += gameState.bases.filter(b=>b).length + 1; // Las bases ocupadas + el bateador
+                esHit = true;
+                carrerasAnotadasEstaJugada += gameState.bases.filter(b=>b).length + 1;
                 gameState.bases = [false, false, false];
             }
             else if (tipo === 'Base por Bolas') {
                 bateadorActual.BB++; pitcherDefensor.BB++;
-                // Lógica simple de BB: si la 1ra está ocupada, avanza el corredor
                 if(gameState.bases[0]) {
                     if(gameState.bases[1]) {
                         if(gameState.bases[2]) { carrerasAnotadasEstaJugada++; }
@@ -372,33 +363,74 @@
                 pitcherDefensor.IP += 0.1;
                 if (pitcherDefensor.IP.toString().endsWith('.3')) pitcherDefensor.IP = Math.round(pitcherDefensor.IP) + 0.0; 
             }
+            else if (tipo === 'Doble Play') {
+                bateadorActual.AB++;
+                gameState.outs += 2;
+                if(gameState.outs > 3) gameState.outs = 3; 
+                gameState.bases[0] = false; // Asumimos que se elimina al corredor de primera
+                pitcherDefensor.IP += 0.2;
+            }
+            else if (tipo === 'Triple Play') {
+                bateadorActual.AB++;
+                gameState.outs = 3; 
+                gameState.bases = [false, false, false];
+                pitcherDefensor.IP += 1.0;
+            }
+            else if (tipo === 'Error') {
+                bateadorActual.AB++;
+                
+                // --- NUEVO: MENÚ DE JUGADORES PARA EL ERROR ---
+                const defensores = esAlta ? gameState.config.lineupHome : gameState.config.lineupAway;
+                let opciones = "Selecciona el jugador que cometió el error:\n\n";
+                defensores.forEach((nombre, index) => {
+                    opciones += `${index + 1}. ${nombre}\n`;
+                });
+                
+                const seleccion = prompt(opciones + "\nEscribe el número del jugador:");
+                const indexError = parseInt(seleccion) - 1;
+                
+                if (indexError >= 0 && indexError < defensores.length) {
+                    mensaje = `${gameState.mitad} ${gameState.inning}: ${bateadorActual.nombre} llegó a base por error de ${defensores[indexError]}.`;
+                } else {
+                    mensaje = `${gameState.mitad} ${gameState.inning}: ${bateadorActual.nombre} llegó a base por error.`;
+                }
+                
+                // Avanzar bases por error (simplificado: el bateador llega a primera)
+                if(gameState.bases[0]) gameState.bases[1] = true;
+                gameState.bases[0] = true;
+            }
             else if (tipo === 'Carrera Anotada') {
-                // Botón manual para forzar una carrera (ej: wild pitch)
                 carrerasAnotadasEstaJugada++;
                 bateadorActual.R++; pitcherDefensor.R++; pitcherDefensor.ER++;
             }
 
-            // Aplicar carreras anotadas al marcador y línea
             if (carrerasAnotadasEstaJugada > 0) {
                 if (esAlta) gameState.scoreAway += carrerasAnotadasEstaJugada;
                 else gameState.scoreHome += carrerasAnotadasEstaJugada;
                 
-                // Sumar a la línea de anotación del inning actual
                 let indexInning = gameState.inning - 1;
                 if(esAlta) gameState.lineScore.away[indexInning] = (gameState.lineScore.away[indexInning] || 0) + carrerasAnotadasEstaJugada;
                 else gameState.lineScore.home[indexInning] = (gameState.lineScore.home[indexInning] || 0) + carrerasAnotadasEstaJugada;
                 
-                mensaje += ` (¡${carrerasAnotadasEstaJugada} carrera/s anotada/s!)`;
+                mensaje += ` (¡${carrerasAnotadasEstaJugada} carrera/s!)`;
             }
 
-            // Cambio de inning
+            // Guardar en historial de jugadas para la crónica
+            if (tipo !== 'Error') {
+                gameState.historialInningActual.push({ nombre: bateadorActual.nombre, tipo: tipo, esHit: esHit });
+            } else {
+                gameState.historialInningActual.push({ nombre: bateadorActual.nombre, tipo: 'Error', esHit: false });
+            }
+
             if (gameState.outs >= 3) {
                 gameState.outs = 0;
                 gameState.bases = [false, false, false];
+                const inningFinalizado = gameState.inning;
                 if (esAlta) { gameState.mitad = 'Baja'; }
                 else { gameState.mitad = 'Alta'; gameState.inning++; }
                 turnoBateador = 0;
-                mensaje = `Fin de la ${esAlta ? 'Alta' : 'Baja'} ${gameState.inning - (esAlta?0:1)} (3 outs). Cambio de inning.`;
+                gameState.historialInningActual = []; // Reiniciar para el nuevo inning
+                mensaje = `Fin de la ${esAlta ? 'Alta' : 'Baja'} ${inningFinalizado} (3 outs). Cambio de inning.`;
             } else {
                 turnoBateador++;
             }
@@ -416,29 +448,62 @@
             }
         }
 
+        // --- NUEVA LÓGICA DE CRÓNICA (Resumen periodístico del inning) ---
         function generarCronica() {
             if (gameState.historial.length === 0) {
                 ui.chronicle.textContent = "Esperando primera jugada...";
                 return;
             }
+            
             let texto = `⚾ BOXLIVE EN VIVO ⚾\n`;
             texto += `${gameState.config.teamAway} ${gameState.scoreAway} - ${gameState.config.teamHome} ${gameState.scoreHome}\n`;
             texto += `📍 ${gameState.config.stadium}\n`;
             texto += `⏱️ ${gameState.mitad} ${gameState.inning} | ${gameState.outs} Outs\n\n`;
-            texto += `🔥 Lo más reciente:\n`;
-            gameState.historial.slice(-3).forEach(j => { texto += `• ${j}\n`; });
+
+            const esAlta = gameState.mitad === 'Alta';
+            const equipoAtaca = esAlta ? gameState.config.teamAway : gameState.config.teamHome;
+            
+            // Resumen del inning
+            if (gameState.historialInningActual.length > 0) {
+                texto += `🔥 Resumen de la ${gameState.mitad} ${gameState.inning}:\n`;
+                
+                // Filtrar hits para destacarlos
+                const hits = gameState.historialInningActual.filter(j => j.esHit);
+                const otros = gameState.historialInningActual.filter(j => !j.esHit && j.tipo !== 'Carrera Anotada');
+
+                if (hits.length > 0) {
+                    texto += `💥 Bateo de ${equipoAtaca}:\n`;
+                    hits.forEach(h => {
+                        let desc = h.tipo === 'Sencillo' ? 'conectó un sencillo' : 
+                                   h.tipo === 'Doble' ? 'pegó un doble' : 
+                                   h.tipo === 'Triple' ? 'bateó un triple' : '¡DESPACHÓ UN HOME RUN!';
+                        texto += `• ${h.nombre} ${desc}.\n`;
+                    });
+                }
+                
+                if (otros.length > 0) {
+                    texto += `\nOtras acciones:\n`;
+                    otros.forEach(o => {
+                        let desc = o.tipo === 'Strikeout' ? 'se ponchó' : 
+                                   o.tipo === 'Out' ? 'fue out' : 
+                                   o.tipo === 'Base por Bolas' ? 'recibió base por bolas' :
+                                   o.tipo === 'Doble Play' ? 'bateó para doble play' :
+                                   o.tipo === 'Triple Play' ? 'bateó para triple play' : 'cometió error defensivo';
+                        texto += `• ${o.nombre} ${desc}.\n`;
+                    });
+                }
+            } else {
+                texto += `El pitcher domina hasta ahora...\n`;
+            }
+
             texto += `\n#BoxLive #Narrando`;
             ui.chronicle.textContent = texto;
         }
 
-        // --- FUNCIÓN DE EXPORTAR IMAGEN ---
         function descargarImagen() {
             const area = document.getElementById('export-area');
-            // Le damos un fondo oscuro para que se vea bien en WhatsApp
             area.style.backgroundColor = '#121212';
             area.style.padding = '20px';
-            area.style.borderRadius = '10px';
-            
             html2canvas(area, { scale: 2, backgroundColor: '#121212' }).then(canvas => {
                 const enlace = document.createElement('a');
                 enlace.download = 'BoxLive_Resumen.png';
