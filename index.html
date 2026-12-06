@@ -92,14 +92,12 @@
 </head>
 <body>
 
-<!-- PANTALLA DE INICIO -->
 <div id="home-screen">
     <div class="header-home"><h1>BoxLive</h1><button class="btn-new" onclick="mostrarSetup()">+ Nuevo Partido</button></div>
     <h2 style="margin-bottom:15px; color:#aaa;">Partidos Guardados</h2>
     <div class="saved-games-list" id="saved-games-list"></div>
 </div>
 
-<!-- CONFIGURACIÓN -->
 <div id="setup-screen" style="display:none;">
     <h1 style="text-align:center; color:var(--accent); margin-bottom:20px;">Configurar Partido</h1>
     <div class="form-section">
@@ -135,7 +133,6 @@
     <button class="btn-start" onclick="iniciarPartido()">🎙️ Comenzar Partido</button>
 </div>
 
-<!-- CABINA EN VIVO -->
 <div id="game-screen">
     <div class="top-bar">
         <button class="btn-new" onclick="guardarPartidoYVolver()">💾 Guardar y Volver</button>
@@ -226,7 +223,6 @@
     </div>
 </div>
 
-<!-- MODAL BOX SCORE FINAL -->
 <div id="final-modal">
     <div class="modal-content">
         <button class="close-btn" onclick="document.getElementById('final-modal').style.display='none'">Cerrar</button>
