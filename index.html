@@ -312,6 +312,8 @@ function iniciarPartido() {
 
 function actualizarUI() {
     if(!gameState) return;
+    console.log("Actualizando UI. Bases:", gameState.bases); // DEBUG
+    
     const esAlta = gameState.mitad === 'Alta';
     
     document.getElementById('name-away').textContent = gameState.config.teamAway;
@@ -324,6 +326,7 @@ function actualizarUI() {
     document.getElementById('outs-display').textContent = `${gameState.outs} Out${gameState.outs!==1?'s':''}`;
     document.getElementById('score-away').textContent = gameState.scoreAway;
     document.getElementById('score-home').textContent = gameState.scoreHome;
+    
     document.getElementById('b1').className = gameState.bases[0] ? 'base base-1 occupied' : 'base base-1';
     document.getElementById('b2').className = gameState.bases[1] ? 'base base-2 occupied' : 'base base-2';
     document.getElementById('b3').className = gameState.bases[2] ? 'base base-3 occupied' : 'base base-3';
@@ -332,6 +335,8 @@ function actualizarUI() {
     runnersList.innerHTML = '';
     let hayCorredores = false;
     const nombresBases = ['1ra Base','2da Base','3ra Base'];
+    
+    // DIBUJAR PANEL DE CORREDORES
     gameState.bases.forEach((corredor, index) => {
         if(corredor) {
             hayCorredores = true;
