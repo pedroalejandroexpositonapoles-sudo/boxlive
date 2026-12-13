@@ -4,176 +4,221 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BoxLive - Narrador Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         body { background-color: #121212; color: white; font-family: 'Segoe UI', sans-serif; padding: 15px; display: flex; justify-content: center; margin: 0; }
-        .contenedor { width: 100%; max-width: 600px; }
+        .contenedor { width: 100%; max-width: 700px; }
 
-        /* --- ESTILOS DE CONFIGURACIÓN --- */
+        /* --- CONFIGURACIÓN --- */
         .form-group { margin-bottom: 10px; text-align: left; }
         .form-group label { display: block; font-size: 13px; color: #aaa; margin-bottom: 5px; }
         .form-group input { width: 100%; padding: 10px; background: #1e1e1e; color: white; border: 1px solid #444; border-radius: 5px; box-sizing: border-box; font-size: 15px; }
         .lineup-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
         .lineup-grid input { padding: 8px; font-size: 13px; background: #1e1e1e; color: white; border: 1px solid #444; border-radius: 5px; }
-        .btn-start { width: 100%; padding: 15px; font-size: 18px; font-weight: bold; background: #0B6E4F; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; transition: 0.2s; }
-        .btn-start:hover { background: #095A40; }
-
-        /* --- ESTILOS DEL JUEGO --- */
-        .marcador { background: #1e1e1e; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #333; text-align: center; }
+        .btn-start { width: 100%; padding: 15px; font-size: 18px; font-weight: bold; background: #0B6E4F; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; }
+        
+        /* --- MARCADOR Y JUGADORES --- */
+        .marcador { background: #1e1e1e; padding: 15px; border-radius: 10px; margin-bottom: 15px; border: 1px solid #333; text-align: center; }
         .marcador div { font-size: 16px; margin-bottom: 5px; color: #F4A261; font-weight: bold; }
         .marcador .scores { font-size: 26px; color: white; margin-top: 10px; }
         .marcador span { color: #0B6E4F; font-weight: 900; }
 
-        .zona-juego { background: #1e1e1e; border-radius: 10px; padding: 20px; margin-bottom: 15px; border: 1px solid #333; }
-        .diamante { width: 100px; height: 100px; margin: 0 auto 30px auto; position: relative; background: #111; transform: rotate(45deg); border: 2px solid #444; }
-        .base { width: 25px; height: 25px; background: #444; position: absolute; border-radius: 3px; transition: all 0.3s ease; }
-        .b1 { bottom: -12px; right: -12px; }
-        .b2 { top: -12px; right: -12px; }
-        .b3 { top: -12px; left: -12px; }
-        .ocupada { background: #F4A261 !important; box-shadow: 0 0 15px #F4A261; }
-
-        .panel-corredores { background: #111; padding: 10px; border-radius: 5px; font-size: 14px; text-align: left; }
-        .runner-item { display: flex; justify-content: space-between; align-items: center; background: #222; padding: 8px; margin-bottom: 5px; border-left: 3px solid #F4A261; border-radius: 3px; }
-        .runner-item button { background: #0B6E4F; border: none; color: white; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px; margin-left: 5px; }
-
         .jugadores-actuales { display: flex; gap: 10px; margin-bottom: 15px; }
         .jugador-box { flex: 1; background: #1e1e1e; padding: 10px; border-radius: 8px; border: 1px solid #333; text-align: center; }
-        .jugador-box span { display: block; font-size: 11px; color: #aaa; text-transform: uppercase; margin-bottom: 5px; }
-        .jugador-box strong { font-size: 16px; color: #F4A261; }
+        .jugador-box span { display: block; font-size: 11px; color: #aaa; }
+        .jugador-box strong { font-size: 15px; color: #F4A261; }
 
-        .botones-jugadas { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-        .botones-corredores { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-        .botones-secundarios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+        /* --- DIAMANTE DE BASES --- */
+        .zona-bases { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 15px; border: 1px solid #333; display: flex; align-items: center; justify-content: space-between; flex-direction: column; gap: 15px; }
+        @media (min-width: 600px) { .zona-bases { flex-direction: row; } }
+        
+        .diamante-wrapper { width: 220px; height: 180px; position: relative; margin: 0 auto; flex-shrink: 0; }
+        .diamante-fondo { width: 100px; height: 100px; border: 2px solid #444; position: absolute; top: 40px; left: 60px; transform: rotate(45deg); background: #2a3a2a; }
+        
+        .base { width: 36px; height: 36px; background: #333; position: absolute; border-radius: 6px; transform: rotate(45deg); transition: all 0.3s ease; border: 2px solid #555; display: flex; justify-content: center; align-items: center; z-index: 2; cursor: pointer;}
+        .base span { transform: rotate(-45deg); display: block; font-size: 18px; }
+        .base.ocupada { background: #F4A261 !important; box-shadow: 0 0 20px #F4A261; border-color: #F4A261; }
+        
+        /* Posiciones exactas */
+        .b2 { top: 0px; left: 50%; transform: translateX(-50%) rotate(45deg); }
+        .b1 { bottom: 25px; right: 20px; }
+        .b3 { bottom: 25px; left: 20px; }
+        
+        .home-plate { width: 36px; height: 36px; background: transparent; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; justify-content: center; align-items: center; font-size: 24px;}
+
+        .panel-corredores { flex: 1; background: #111; padding: 10px; border-radius: 5px; font-size: 13px; text-align: left; width: 100%; }
+        .runner-item { display: flex; justify-content: space-between; margin-bottom: 5px; border-bottom: 1px solid #333; padding-bottom: 5px; align-items: center;}
+        .runner-item button { background: #0B6E4F; border: none; color: white; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 11px; margin-left: 3px;}
+
+        /* --- BOTONES DE JUGADAS (AHORA JUSTO DEBAJO DE LAS BASES) --- */
+        .seccion-botones { margin-bottom: 15px; }
+        .seccion-botones h4 { font-size: 12px; color: #888; margin-bottom: 5px; text-transform: uppercase; text-align: left; }
+        .botones-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+        .botones-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
         
         button { padding: 12px 5px; font-size: 14px; font-weight: bold; cursor: pointer; background: #0B6E4F; color: white; border: none; border-radius: 5px; transition: 0.2s; }
         button:active { transform: scale(0.95); }
-        
         .btn-sb { background: #457B9D; }
         .btn-cs { background: #E63946; }
 
-        .tabla-stats, .cronica { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 20px; border: 1px solid #333; text-align: left; }
-        h3 { font-size: 16px; color: #F4A261; margin-top: 0; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px;}
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        /* --- TABLAS --- */
+        .tabla-stats { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 15px; border: 1px solid #333; text-align: left; overflow-x: auto; }
+        h3 { font-size: 15px; color: #F4A261; margin-top: 0; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px; text-transform: uppercase;}
+        table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 500px; }
         th, td { padding: 6px; border-bottom: 1px solid #333; text-align: center; }
         th { color: #aaa; }
+
+        /* --- TERRENO DE DEFENSA --- */
+        .terreno-defensa { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 20px; border: 1px solid #333; text-align: center; }
+        .terreno-defensa h3 { color: #F4A261; text-align: center; }
+        .campo { position: relative; width: 100%; max-width: 400px; height: 250px; margin: 0 auto; background: #2a3a2a; border-radius: 5px; border: 2px solid #555; overflow: hidden; }
+        
+        .pos { position: absolute; width: 42px; height: 42px; background: rgba(0,0,0,0.7); border: 1px solid #fff; border-radius: 50%; color: white; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-direction: column; transition: 0.2s; }
+        .pos:hover { background: #0B6E4F; transform: scale(1.1); }
+        .pos span { font-size: 10px; color: #F4A261; }
+        
+        .pos-LF { top: 20px; left: 30px; }
+        .pos-CF { top: 10px; left: 50%; transform: translateX(-50%); }
+        .pos-RF { top: 20px; right: 30px; }
+        .pos-SS { top: 100px; left: 100px; }
+        .pos-2B { top: 100px; right: 100px; }
+        .pos-3B { top: 150px; left: 50px; }
+        .pos-1B { top: 150px; right: 50px; }
+        .pos-P { top: 130px; left: 50%; transform: translateX(-50%); background: rgba(244, 162, 97, 0.3); }
+        .pos-C { bottom: 10px; left: 50%; transform: translateX(-50%); }
+
+        /* --- CRÓNICA Y COMPARTIR --- */
+        .btn-share { background: #25D366; color: #111; font-size: 16px; width: 100%; padding: 15px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 20px; }
+        .cronica { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 20px; border: 1px solid #333; text-align: left; }
         #texto-cronica { font-size: 14px; line-height: 1.5; color: #ccc; white-space: pre-wrap; background: #111; padding: 10px; border-radius: 5px; }
     </style>
 </head>
 <body>
 
-<!-- PANTALLA DE CONFIGURACIÓN -->
 <div id="setup-screen" class="contenedor">
-    <h2 style="color: #0B6E4F; margin-bottom: 20px; text-align: center;">BoxLive - Nuevo Partido</h2>
-    
-    <div class="form-group">
-        <label>Equipo Visitante</label>
-        <input type="text" id="team-away" value="Leones">
-    </div>
-    <div class="form-group">
-        <label>Equipo Local</label>
-        <input type="text" id="team-home" value="Tigres">
-    </div>
-    <div class="form-group">
-        <label>Estadio</label>
-        <input type="text" id="stadium" value="Estadio Central">
-    </div>
-    <div class="form-group">
-        <label>Torneo / Liga</label>
-        <input type="text" id="league" value="Serie Nacional">
-    </div>
+    <h2 style="color: #0B6E4F; margin-bottom: 20px; text-align: center;">BoxLive - Configuración</h2>
+    <div class="form-group"><label>Equipo Visitante</label><input type="text" id="team-away" value="Cuba"></div>
+    <div class="form-group"><label>Equipo Local</label><input type="text" id="team-home" value="Rival"></div>
+    <div class="form-group"><label>Estadio</label><input type="text" id="stadium" value="Estadio Latinoamericano"></div>
+    <div class="form-group"><label>Torneo / Liga</label><input type="text" id="league" value="Serie Nacional"></div>
     
     <h3 style="text-align: left; margin: 20px 0 10px 0; color: #F4A261;">Alineación Visitante</h3>
     <div class="lineup-grid" id="lineup-away-inputs"></div>
-
     <h3 style="text-align: left; margin: 20px 0 10px 0; color: #F4A261;">Alineación Local</h3>
     <div class="lineup-grid" id="lineup-home-inputs"></div>
 
     <div style="display: flex; gap: 10px; margin-top: 20px;">
-        <div class="form-group" style="flex: 1;">
-            <label>Pitcher Visitante</label>
-            <input type="text" id="pitcher-away" value="P. Rodríguez">
-        </div>
-        <div class="form-group" style="flex: 1;">
-            <label>Pitcher Local</label>
-            <input type="text" id="pitcher-home" value="F. Gómez">
-        </div>
+        <div class="form-group" style="flex: 1;"><label>Pitcher Visitante</label><input type="text" id="pitcher-away" value="P. Rodríguez"></div>
+        <div class="form-group" style="flex: 1;"><label>Pitcher Local</label><input type="text" id="pitcher-home" value="F. Gómez"></div>
     </div>
-
     <button onclick="iniciarPartido()" class="btn-start">🎙️ Comenzar Partido</button>
 </div>
 
-<!-- PANTALLA DEL JUEGO EN VIVO -->
 <div id="game-screen" class="contenedor" style="display: none;">
     
     <div id="match-info" style="font-size: 12px; color: #aaa; margin-bottom: 10px; text-transform: uppercase; text-align: center;"></div>
 
+    <!-- MARCADOR -->
     <div class="marcador" id="marcador">
         <div id="inning-outs">Alta 1 - 0 Outs</div>
         <div class="scores"><span id="name-away-display">Leones</span> <span id="score-away">0</span> - <span id="score-home">0</span> <span id="name-home-display">Tigres</span></div>
     </div>
 
-    <div class="zona-juego">
-        <div class="diamante">
-            <div class="base b1" id="base1"></div>
-            <div class="base b2" id="base2"></div>
-            <div class="base b3" id="base3"></div>
+    <!-- JUGADORES ACTUALES -->
+    <div class="jugadores-actuales">
+        <div class="jugador-box"><span>BATEADOR</span><strong id="bateador-actual">...</strong></div>
+        <div class="jugador-box"><span>PITCHER</span><strong id="pitcher-actual">...</strong></div>
+    </div>
+
+    <!-- ZONA DE BASES Y DIAMANTE -->
+    <div class="zona-bases">
+        <div class="diamante-wrapper">
+            <div class="diamante-fondo"></div>
+            <div class="base b2" id="base2"><span>2️⃣</span></div>
+            <div class="base b3" id="base3"><span>3️⃣</span></div>
+            <div class="base b1" id="base1"><span>1️⃣</span></div>
+            <div class="home-plate">🟥</div>
         </div>
         <div class="panel-corredores" id="runners-list">
             <em>Bases vacías</em>
         </div>
     </div>
 
-    <div class="jugadores-actuales">
-        <div class="jugador-box">
-            <span>Bateador</span>
-            <strong id="bateador-actual">Cargando...</strong>
+    <!-- BOTONES DE JUGADAS (JUSTO DEBAJO DE LAS BASES, TAL CUAL LA IMAGEN) -->
+    <div class="seccion-botones">
+        <h4>HITS (CONEXIONES)</h4>
+        <div class="botones-grid botones-grid-4">
+            <button onclick="jugar('sencillo')">Sencillo (1B)</button>
+            <button onclick="jugar('doble')">Doble (2B)</button>
+            <button onclick="jugar('triple')">Triple (3B)</button>
+            <button onclick="jugar('hr')">Jonrón (HR)</button>
         </div>
-        <div class="jugador-box">
-            <span>Pitcher</span>
-            <strong id="pitcher-actual">Cargando...</strong>
+    </div>
+
+    <div class="seccion-botones">
+        <h4>ACCIONES DE CORREDORES Y ESPECIALES</h4>
+        <div class="botones-grid">
+            <button onclick="jugar('bb')">Base x Bolas</button>
+            <button onclick="jugar('ibb')">Intencional (IBB)</button>
+            <button onclick="jugar('hbp')">Golpeado (HBP)</button>
+            <button onclick="jugar('error')">Error (E)</button>
+            <button onclick="jugar('fc')">Selección (FC)</button>
+            <button class="btn-sb" onclick="robarBase(1)">Robo 2da (SB)</button>
+            <button class="btn-sb" onclick="robarBase(2)">Robo 3ra (SB)</button>
+            <button class="btn-cs" onclick="atrapadoRobando()">Atrapado (CS)</button>
+            <button onclick="jugar('wild_pitch')">Wild Pitch</button>
+            <button onclick="jugar('passed_ball')">Bola Pasada</button>
+            <button onclick="cambiarPitcher()" style="grid-column: span 2;">🔄 Cambio Pitcher</button>
         </div>
     </div>
 
-    <!-- BOTONES DE BATEO -->
-    <div class="botones-jugadas">
-        <button onclick="jugar('sencillo')">Sencillo</button>
-        <button onclick="jugar('doble')">Doble</button>
-        <button onclick="jugar('triple')">Triple</button>
-        <button onclick="jugar('hr')">Home Run</button>
-        <button onclick="jugar('bb')">Base x Bolas</button>
-        <button onclick="jugar('out')">Out</button>
-        <button onclick="jugar('k')">Strikeout</button>
-        <button onclick="jugar('error')">Error</button>
-    </div>
-
-    <!-- BOTONES DE CORREDORES (ROBO Y CS) -->
-    <div class="botones-corredores">
-        <button class="btn-sb" onclick="robarBase(1)">🏃 Robo 2da (SB)</button>
-        <button class="btn-sb" onclick="robarBase(2)">🏃 Robo 3ra (SB)</button>
-        <button class="btn-cs" onclick="atrapadoRobando()">🚫 Atrapado (CS)</button>
-    </div>
-    
-    <div class="botones-secundarios">
-        <button onclick="cambiarPitcher()">🔄 Cambio Pitcher</button>
-        <button onclick="jugar('reset')" style="background: #333;">Reiniciar Todo</button>
-    </div>
-
-    <!-- TABLA DE BATEO -->
+    <!-- TABLA DE CONEXIONES (DEBAJO DE LOS BOTONES) -->
     <div class="tabla-stats">
-        <h3 id="titulo-tabla-bateo">Bateo</h3>
+        <h3 id="titulo-tabla-defensa">Resumen de Conexiones (Defensa)</h3>
+        <table>
+            <thead>
+                <tr><th>Posición</th><th>Rolling</th><th>Fly</th><th>Línea</th><th>Total Outs</th></tr>
+            </thead>
+            <tbody id="cuerpo-defensa"></tbody>
+        </table>
+    </div>
+
+    <!-- TABLA DE BATEADORES EN VIVO -->
+    <div class="tabla-stats">
+        <h3 id="titulo-tabla-bateo">Bateadores en Vivo</h3>
         <table id="tabla-bateo">
             <thead>
-                <tr><th>Bateador</th><th>AB</th><th>R</th><th>H</th><th>K</th><th>SB</th><th>CS</th></tr>
+                <tr><th>Bateador</th><th>AB</th><th>R</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th><th>SB</th><th>CS</th><th>AVG</th></tr>
             </thead>
             <tbody id="cuerpo-bateo"></tbody>
         </table>
     </div>
 
-    <!-- TABLA DE PITCHEO (NUEVA) -->
+    <!-- COMPARTIR A WHATSAPP -->
+    <button class="btn-share" onclick="compartirWhatsApp()">📤 Compartir Resumen a WhatsApp</button>
+
+    <!-- TERRENO DE DEFENSA -->
+    <div class="terreno-defensa">
+        <h3 id="titulo-terreno">Defensa en el Terreno</h3>
+        <div class="campo">
+            <button class="pos pos-LF" onclick="registrarOutCampo('LF')">LF <span id="c-1">0</span></button>
+            <button class="pos pos-CF" onclick="registrarOutCampo('CF')">CF <span id="c-2">0</span></button>
+            <button class="pos pos-RF" onclick="registrarOutCampo('RF')">RF <span id="c-3">0</span></button>
+            <button class="pos pos-SS" onclick="registrarOutCampo('SS')">SS <span id="c-4">0</span></button>
+            <button class="pos pos-2B" onclick="registrarOutCampo('2B')">2B <span id="c-5">0</span></button>
+            <button class="pos pos-3B" onclick="registrarOutCampo('3B')">3B <span id="c-6">0</span></button>
+            <button class="pos pos-1B" onclick="registrarOutCampo('1B')">1B <span id="c-7">0</span></button>
+            <button class="pos pos-P" onclick="registrarOutCampo('P')">P <span id="c-8">0</span></button>
+            <button class="pos pos-C" onclick="registrarOutCampo('C')">C <span id="c-9">0</span></button>
+        </div>
+    </div>
+
+    <!-- TABLA DE PITCHEO -->
     <div class="tabla-stats">
-        <h3 id="titulo-tabla-pitcheo">Pitcheo</h3>
+        <h3 id="titulo-tabla-pitcheo">Pitcheo en Vivo</h3>
         <table id="tabla-pitcheo">
             <thead>
-                <tr><th>Lanzador</th><th>IP</th><th>H</th><th>R</th><th>BB</th><th>K</th></tr>
+                <tr><th>Lanzador</th><th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>K</th><th>ERA</th></tr>
             </thead>
             <tbody id="cuerpo-pitcheo"></tbody>
         </table>
@@ -182,29 +227,31 @@
     <!-- CRÓNICA -->
     <div class="cronica">
         <h3>La Crónica</h3>
-        <div id="texto-cronica">Esperando primera jugada...</div>
+        <div id="texto-cronica">Esperando jugadas...</div>
     </div>
 </div>
 
 <script>
 // ESTADO GLOBAL
 let estado = {
-    config: {},
-    inning: 1, mitad: "Alta", outs: 0,
+    config: {}, inning: 1, mitad: "Alta", outs: 0,
     carrerasAway: 0, carrerasHome: 0,
-    bases: [null, null, null],
-    historial: [],
+    bases: [null, null, null], historial: [],
     stats: { away: [], home: [] },
     pitchers: { away: {}, home: {} },
-    turnoAway: 0, turnoHome: 0
+    turnoAway: 0, turnoHome: 0,
+    defensa: { away: { P:{r:0,f:0,l:0}, C:{r:0,f:0,l:0}, '1B':{r:0,f:0,l:0}, '2B':{r:0,f:0,l:0}, '3B':{r:0,f:0,l:0}, SS:{r:0,f:0,l:0}, LF:{r:0,f:0,l:0}, CF:{r:0,f:0,l:0}, RF:{r:0,f:0,l:0} },
+               home: { P:{r:0,f:0,l:0}, C:{r:0,f:0,l:0}, '1B':{r:0,f:0,l:0}, '2B':{r:0,f:0,l:0}, '3B':{r:0,f:0,l:0}, SS:{r:0,f:0,l:0}, LF:{r:0,f:0,l:0}, CF:{r:0,f:0,l:0}, RF:{r:0,f:0,l:0} } }
 };
 
 // 1. GENERAR INPUTS
 window.onload = function() {
     let htmlAway = "", htmlHome = "";
+    let nombresCuba = ["R. Santos", "Y. Robert", "A. Despaigne", "F. Cepeda", "Y. Gourriel", "L. Moinelo", "E. Arruebarruena", "O. Colas", "C. Moncada"];
+    let nombresRival = ["J. Smith", "M. Johnson", "P. Williams", "D. Brown", "R. Davis", "S. Miller", "T. Wilson", "K. Moore", "B. Taylor"];
     for(let i=1; i<=9; i++) {
-        htmlAway += `<input type="text" id="away-bat-${i}" placeholder="Bateador ${i}" value="${i}">`;
-        htmlHome += `<input type="text" id="home-bat-${i}" placeholder="Bateador ${i}" value="${i}">`;
+        htmlAway += `<input type="text" id="away-bat-${i}" value="${nombresCuba[i-1]}">`;
+        htmlHome += `<input type="text" id="home-bat-${i}" value="${nombresRival[i-1]}">`;
     }
     document.getElementById('lineup-away-inputs').innerHTML = htmlAway;
     document.getElementById('lineup-home-inputs').innerHTML = htmlHome;
@@ -212,36 +259,36 @@ window.onload = function() {
 
 // 2. INICIAR PARTIDO
 function iniciarPartido() {
-    estado.config.teamAway = document.getElementById('team-away').value || 'Visitante';
-    estado.config.teamHome = document.getElementById('team-home').value || 'Local';
-    estado.config.stadium = document.getElementById('stadium').value || 'Estadio';
-    estado.config.league = document.getElementById('league').value || 'Liga';
+    estado.config = {
+        teamAway: document.getElementById('team-away').value || 'Visitante',
+        teamHome: document.getElementById('team-home').value || 'Local',
+        stadium: document.getElementById('stadium').value || 'Estadio',
+        league: document.getElementById('league').value || 'Liga'
+    };
     
-    let pAway = document.getElementById('pitcher-away').value || 'Pitcher 1';
-    let pHome = document.getElementById('pitcher-home').value || 'Pitcher 2';
+    estado.pitchers.away = { nombre: document.getElementById('pitcher-away').value || 'P. 1', IP: 0, H: 0, R: 0, ER: 0, BB: 0, K: 0 };
+    estado.pitchers.home = { nombre: document.getElementById('pitcher-home').value || 'P. 2', IP: 0, H: 0, R: 0, ER: 0, BB: 0, K: 0 };
 
-    estado.pitchers.away = { nombre: pAway, IP: 0, H: 0, R: 0, BB: 0, K: 0 };
-    estado.pitchers.home = { nombre: pHome, IP: 0, H: 0, R: 0, BB: 0, K: 0 };
-
-    estado.stats.away = [];
-    estado.stats.home = [];
     for(let i=1; i<=9; i++) {
-        estado.stats.away.push({ nombre: document.getElementById(`away-bat-${i}`).value || `Bateador ${i}`, AB:0, R:0, H:0, K:0, SB:0, CS:0 });
-        estado.stats.home.push({ nombre: document.getElementById(`home-bat-${i}`).value || `Bateador ${i}`, AB:0, R:0, H:0, K:0, SB:0, CS:0 });
+        estado.stats.away.push({ nombre: document.getElementById(`away-bat-${i}`).value, AB:0, R:0, H:0, DB:0, TP:0, HR:0, RBI:0, BB:0, K:0, SB:0, CS:0 });
+        estado.stats.home.push({ nombre: document.getElementById(`home-bat-${i}`).value, AB:0, R:0, H:0, DB:0, TP:0, HR:0, RBI:0, BB:0, K:0, SB:0, CS:0 });
     }
 
     document.getElementById('setup-screen').style.display = 'none';
     document.getElementById('game-screen').style.display = 'block';
-    
     document.getElementById('name-away-display').innerText = estado.config.teamAway;
     document.getElementById('name-home-display').innerText = estado.config.teamHome;
     document.getElementById('match-info').innerText = `${estado.config.league} | ${estado.config.stadium}`;
-
     dibujar();
 }
 
-// 3. DIBUJAR EN PANTALLA
+// 3. DIBUJAR
 function dibujar() {
+    let esAlta = estado.mitad === "Alta";
+    let equipoBateo = esAlta ? 'away' : 'home';
+    let equipoDefiende = esAlta ? 'home' : 'away';
+    let turno = esAlta ? estado.turnoAway : estado.turnoHome;
+
     document.getElementById('inning-outs').innerText = `${estado.mitad} ${estado.inning} - ${estado.outs} Outs`;
     document.getElementById('score-away').innerText = estado.carrerasAway;
     document.getElementById('score-home').innerText = estado.carrerasHome;
@@ -263,119 +310,173 @@ function dibujar() {
     });
     if(!hay) panel.innerHTML = "<em>Bases vacías</em>";
 
-    let esAlta = estado.mitad === "Alta";
-    let equipoBateo = esAlta ? 'away' : 'home';
-    let equipoDefiende = esAlta ? 'home' : 'away';
-    let turno = esAlta ? estado.turnoAway : estado.turnoHome;
-    
     document.getElementById('bateador-actual').innerText = estado.stats[equipoBateo][turno].nombre;
     document.getElementById('pitcher-actual').innerText = estado.pitchers[equipoDefiende].nombre;
+    
+    document.getElementById('titulo-terreno').innerText = `Defensa: ${esAlta ? estado.config.teamHome : estado.config.teamAway}`;
+
+    // Actualizar contadores del campo visual
+    let defActual = estado.defensa[equipoDefiende];
+    let posMap = { 'LF':'c-1', 'CF':'c-2', 'RF':'c-3', 'SS':'c-4', '2B':'c-5', '3B':'c-6', '1B':'c-7', 'P':'c-8', 'C':'c-9' };
+    for(let pos in posMap) {
+        let totalPos = defActual[pos].r + defActual[pos].f + defActual[pos].l;
+        document.getElementById(posMap[pos]).innerText = totalPos;
+    }
+
+    // Tabla Defensa (Resumen de Conexiones)
+    document.getElementById('titulo-tabla-defensa').innerText = `Resumen de Conexiones - ${esAlta ? estado.config.teamHome : estado.config.teamAway}`;
+    let cuerpoD = document.getElementById('cuerpo-defensa');
+    cuerpoD.innerHTML = "";
+    for(let pos in defActual) {
+        let d = defActual[pos];
+        let total = d.r + d.f + d.l;
+        if(total > 0) {
+            cuerpoD.innerHTML += `<tr><td>${pos}</td><td>${d.r}</td><td>${d.f}</td><td>${d.l}</td><td><strong>${total}</strong></td></tr>`;
+        }
+    }
+    if(cuerpoD.innerHTML === "") cuerpoD.innerHTML = `<tr><td colspan="5" style="color:#aaa;">No hay conexiones registradas aún.</td></tr>`;
 
     // Tabla Bateo
-    document.getElementById('titulo-tabla-bateo').innerText = `Bateo - ${esAlta ? estado.config.teamAway : estado.config.teamHome}`;
+    document.getElementById('titulo-tabla-bateo').innerText = `Bateadores en Vivo - ${esAlta ? estado.config.teamAway : estado.config.teamHome}`;
     let cuerpoB = document.getElementById('cuerpo-bateo');
     cuerpoB.innerHTML = "";
     estado.stats[equipoBateo].forEach(b => {
-        cuerpoB.innerHTML += `<tr><td>${b.nombre}</td><td>${b.AB}</td><td>${b.R}</td><td>${b.H}</td><td>${b.K}</td><td>${b.SB}</td><td>${b.CS}</td></tr>`;
+        let avg = b.AB > 0 ? (b.H / b.AB).toFixed(3) : ".000";
+        if(avg.startsWith("0")) avg = avg.substring(1);
+        cuerpoB.innerHTML += `<tr><td>${b.nombre}</td><td>${b.AB}</td><td>${b.R}</td><td>${b.H}</td><td>${b.DB}</td><td>${b.TP}</td><td>${b.HR}</td><td>${b.RBI}</td><td>${b.BB}</td><td>${b.K}</td><td>${b.SB}</td><td>${b.CS}</td><td>${avg}</td></tr>`;
     });
 
     // Tabla Pitcheo
-    document.getElementById('titulo-tabla-pitcheo').innerText = `Pitcheo - ${esAlta ? estado.config.teamHome : estado.config.teamAway}`;
     let cuerpoP = document.getElementById('cuerpo-pitcheo');
     let p = estado.pitchers[equipoDefiende];
-    let ipMostrar = `${Math.floor(p.IP)}.${Math.round((p.IP % 1) * 3)}`; // Formato beisbolero (ej: 1.2)
-    cuerpoP.innerHTML = `<tr><td>${p.nombre}</td><td>${ipMostrar}</td><td>${p.H}</td><td>${p.R}</td><td>${p.BB}</td><td>${p.K}</td></tr>`;
+    let ipMostrar = `${Math.floor(p.IP)}.${Math.round((p.IP % 1) * 3)}`;
+    let era = p.IP > 0 ? ((p.ER * 9) / p.IP).toFixed(2) : "0.00";
+    cuerpoP.innerHTML = `<tr><td>${p.nombre}</td><td>${ipMostrar}</td><td>${p.H}</td><td>${p.R}</td><td>${p.ER}</td><td>${p.BB}</td><td>${p.K}</td><td>${era}</td></tr>`;
 
     // Crónica
     let textoC = document.getElementById('texto-cronica');
     textoC.innerText = estado.historial.length === 0 ? "Esperando jugadas..." : estado.historial.slice(-4).reverse().join("\n");
 }
 
-// 4. LÓGICA DE JUGADAS
-function jugar(tipo) {
-    if(tipo === 'reset') {
-        if(confirm("¿Seguro que quieres reiniciar el partido?")) location.reload();
-        return;
-    }
+// 4. REGISTRAR OUT DESDE EL TERRENO
+function registrarOutCampo(posicion) {
+    let tipo = prompt(`Out en ${posicion}. Selecciona el tipo:\n1 = Rolling (Rola)\n2 = Fly (Elevado)\n3 = Línea`);
+    
+    if(tipo === "1" || tipo === "2" || tipo === "3") {
+        let esAlta = estado.mitad === "Alta";
+        let equipoBateo = esAlta ? 'away' : 'home';
+        let equipoDefiende = esAlta ? 'home' : 'away';
+        let turno = esAlta ? estado.turnoAway : estado.turnoHome;
+        let bateador = estado.stats[equipoBateo][turno];
+        let pitcher = estado.pitchers[equipoDefiende];
 
+        bateador.AB++;
+        estado.outs++;
+        pitcher.IP += 0.1;
+        if (pitcher.IP.toString().endsWith('.3')) pitcher.IP = Math.round(pitcher.IP) + 0.0;
+
+        let msj = "";
+        if(tipo === "1") { estado.defensa[equipoDefiende][posicion].r++; msj = `${bateador.nombre} out por Rolling a ${posicion}.`; }
+        if(tipo === "2") { estado.defensa[equipoDefiende][posicion].f++; msj = `${bateador.nombre} out por Fly a ${posicion}.`; }
+        if(tipo === "3") { estado.defensa[equipoDefiende][posicion].l++; msj = `${bateador.nombre} out por Línea a ${posicion}.`; }
+
+        if (estado.outs >= 3) {
+            estado.outs = 0; estado.bases = [null, null, null];
+            if (esAlta) { estado.mitad = "Baja"; } else { estado.mitad = "Alta"; estado.inning++; }
+            estado.historial.push(`--- FIN DEL INNING ---`);
+        } else {
+            if (esAlta) estado.turnoAway = (estado.turnoAway + 1) % 9;
+            else estado.turnoHome = (estado.turnoHome + 1) % 9;
+        }
+
+        estado.historial.push(`${estado.mitad} ${estado.inning}: ${msj}`);
+        dibujar();
+    }
+}
+
+// 5. JUGADAS DE BATEO
+function jugar(tipo) {
     let esAlta = estado.mitad === "Alta";
     let equipoBateo = esAlta ? 'away' : 'home';
     let equipoDefiende = esAlta ? 'home' : 'away';
     let turno = esAlta ? estado.turnoAway : estado.turnoHome;
     let bateador = estado.stats[equipoBateo][turno];
     let pitcher = estado.pitchers[equipoDefiende];
-    
     let carreras = 0;
     let msj = "";
 
-    // Sumar IP (Innings Pitcheados) por cada out
-    if (tipo === 'out' || tipo === 'k') {
-        pitcher.IP += 0.1; // 1 out = 0.1
-        if (pitcher.IP.toString().endsWith('.3')) pitcher.IP = Math.round(pitcher.IP) + 0.0; // 0.3 outs = 1 inning
-    }
-
     if (tipo === 'sencillo') {
         bateador.AB++; bateador.H++; pitcher.H++;
-        if(estado.bases[2]) { carreras++; estado.bases[2] = null; }
+        if(estado.bases[2]) { carreras++; bateador.RBI++; estado.bases[2] = null; }
         if(estado.bases[1]) { estado.bases[2] = estado.bases[1]; estado.bases[1] = null; }
         if(estado.bases[0]) { estado.bases[1] = estado.bases[0]; }
         estado.bases[0] = bateador.nombre;
-        msj = `${bateador.nombre} conectó sencillo.`;
+        msj = `${bateador.nombre} conectó Hit (Sencillo).`;
     } 
     else if (tipo === 'doble') {
-        bateador.AB++; bateador.H++; pitcher.H++;
-        if(estado.bases[2]) { carreras++; estado.bases[2] = null; }
-        if(estado.bases[1]) { carreras++; estado.bases[1] = null; }
+        bateador.AB++; bateador.H++; bateador.DB++; pitcher.H++;
+        if(estado.bases[2]) { carreras++; bateador.RBI++; estado.bases[2] = null; }
+        if(estado.bases[1]) { carreras++; bateador.RBI++; estado.bases[1] = null; }
         if(estado.bases[0]) { estado.bases[2] = estado.bases[0]; estado.bases[0] = null; }
         estado.bases[1] = bateador.nombre;
-        msj = `${bateador.nombre} pegó doble.`;
+        msj = `${bateador.nombre} conectó Hit (Doble).`;
     }
     else if (tipo === 'triple') {
-        bateador.AB++; bateador.H++; pitcher.H++;
+        bateador.AB++; bateador.H++; bateador.TP++; pitcher.H++;
         carreras += estado.bases.filter(b => b).length;
+        bateador.RBI += carreras;
         estado.bases = [null, null, bateador.nombre];
-        msj = `${bateador.nombre} bateó triple.`;
+        msj = `${bateador.nombre} conectó Hit (Triple).`;
     }
     else if (tipo === 'hr') {
-        bateador.AB++; bateador.H++; pitcher.H++;
+        bateador.AB++; bateador.H++; bateador.HR++; pitcher.H++;
         carreras += estado.bases.filter(b => b).length + 1;
+        bateador.RBI += carreras;
         estado.bases = [null, null, null];
-        msj = `¡${bateador.nombre} conectó HOME RUN!`;
+        msj = `¡${bateador.nombre} conectó JONRÓN!`;
     }
-    else if (tipo === 'bb') {
-        pitcher.BB++;
-        if(estado.bases[0] && estado.bases[1] && estado.bases[2]) carreras++;
-        if(estado.bases[0] && estado.bases[1]) estado.bases[2] = estado.bases[2] || 'Forzado';
-        if(estado.bases[0]) estado.bases[1] = estado.bases[1] || 'Forzado';
+    else if (tipo === 'bb' || tipo === 'ibb') {
+        bateador.BB++; pitcher.BB++;
+        if(estado.bases[0] && estado.bases[1] && estado.bases[2]) { carreras++; bateador.RBI++; }
+        if(estado.bases[0] && estado.bases[1]) estado.bases[2] = 'Forzado';
+        if(estado.bases[0]) estado.bases[1] = 'Forzado';
         estado.bases[0] = bateador.nombre;
-        msj = `${bateador.nombre} recibió base por bolas.`;
+        msj = `${bateador.nombre} recibió ${tipo === 'ibb' ? 'IBB' : 'Base por Bolas'}.`;
     }
-    else if (tipo === 'out') {
-        bateador.AB++; estado.outs++;
-        msj = `${bateador.nombre} fue out.`;
-    }
-    else if (tipo === 'k') {
-        bateador.AB++; bateador.K++; pitcher.K++; estado.outs++;
-        msj = `${bateador.nombre} se ponchó.`;
+    else if (tipo === 'hbp') {
+        if(estado.bases[0] && estado.bases[1] && estado.bases[2]) { carreras++; bateador.RBI++; }
+        if(estado.bases[0] && estado.bases[1]) estado.bases[2] = 'Forzado';
+        if(estado.bases[0]) estado.bases[1] = 'Forzado';
+        estado.bases[0] = bateador.nombre;
+        msj = `${bateador.nombre} fue Golpeado (HBP).`;
     }
     else if (tipo === 'error') {
         bateador.AB++;
         estado.bases[0] = bateador.nombre;
-        msj = `${bateador.nombre} llegó a base por error.`;
+        msj = `${bateador.nombre} llegó a base por Error.`;
+    }
+    else if (tipo === 'fc') {
+        bateador.AB++; estado.outs++;
+        if(estado.bases[0]) estado.bases[0] = null;
+        estado.bases[0] = bateador.nombre;
+        msj = `Selección (FC) a ${bateador.nombre}.`;
+    }
+    else if (tipo === 'wild_pitch' || tipo === 'passed_ball') {
+        if(estado.bases[2]) { carreras++; estado.bases[2] = null; }
+        if(estado.bases[1]) { estado.bases[2] = estado.bases[1]; estado.bases[1] = null; }
+        if(estado.bases[0]) { estado.bases[1] = estado.bases[0]; estado.bases[0] = null; }
+        msj = `Avance por ${tipo === 'wild_pitch' ? 'Wild Pitch' : 'Bola Pasada'}.`;
     }
 
     if(carreras > 0) {
-        if(esAlta) estado.carrerasAway += carreras;
-        else estado.carrerasHome += carreras;
-        pitcher.R += carreras; // Carreras limpias al pitcher
+        if(esAlta) estado.carrerasAway += carreras; else estado.carrerasHome += carreras;
+        pitcher.R += carreras; pitcher.ER += carreras;
         msj += ` (¡${carreras} carrera/s!)`;
     }
 
     if (estado.outs >= 3) {
-        estado.outs = 0;
-        estado.bases = [null, null, null];
-        if (esAlta) { estado.mitad = "Baja"; } 
-        else { estado.mitad = "Alta"; estado.inning++; }
+        estado.outs = 0; estado.bases = [null, null, null];
+        if (esAlta) { estado.mitad = "Baja"; } else { estado.mitad = "Alta"; estado.inning++; }
         estado.historial.push(`--- FIN DEL INNING ---`);
     } else {
         if (esAlta) estado.turnoAway = (estado.turnoAway + 1) % 9;
@@ -386,29 +487,18 @@ function jugar(tipo) {
     dibujar();
 }
 
-// 5. ROBOS Y CAUGHT STEALING (NUEVO)
+// 6. ROBOS Y MANUALES
 function robarBase(destino) {
     let origen = destino - 1;
     let corredor = estado.bases[origen];
-    
-    if(!corredor) {
-        alert(`No hay corredor en ${origen === 0 ? '1ra' : '2da'} base para robar.`);
-        return;
-    }
+    if(!corredor) { alert("No hay corredor en esa base."); return; }
+    if(estado.bases[destino]) { alert("Base ocupada."); return; }
 
-    if(estado.bases[destino]) {
-        alert("La base destino ya está ocupada.");
-        return;
-    }
-
-    // Mover corredor
     estado.bases[destino] = corredor;
     estado.bases[origen] = null;
 
-    // Sumar estadística SB al bateador correspondiente
     let esAlta = estado.mitad === "Alta";
-    let equipoBateo = esAlta ? 'away' : 'home';
-    let bateador = estado.stats[equipoBateo].find(b => b.nombre === corredor);
+    let bateador = estado.stats[esAlta ? 'away' : 'home'].find(b => b.nombre === corredor);
     if(bateador) bateador.SB++;
 
     estado.historial.push(`🏃 ${corredor} se robó la ${destino === 1 ? '2da' : '3ra'} base (SB).`);
@@ -416,46 +506,29 @@ function robarBase(destino) {
 }
 
 function atrapadoRobando() {
-    // Busca un corredor que esté intentando avanzar (prioridad 2da a 3ra, luego 1ra a 2da)
     let origen = -1;
     if(estado.bases[1] && !estado.bases[2]) origen = 1; 
     else if(estado.bases[0] && !estado.bases[1]) origen = 0;
 
-    if(origen === -1) {
-        alert("No hay corredor en posición para ser atrapado robando.");
-        return;
-    }
+    if(origen === -1) { alert("No hay corredor para atrapar."); return; }
 
     let corredor = estado.bases[origen];
     estado.bases[origen] = null;
     estado.outs++;
 
-    // Sumar CS al bateador
     let esAlta = estado.mitad === "Alta";
-    let equipoBateo = esAlta ? 'away' : 'home';
-    let bateador = estado.stats[equipoBateo].find(b => b.nombre === corredor);
+    let bateador = estado.stats[esAlta ? 'away' : 'home'].find(b => b.nombre === corredor);
     if(bateador) bateador.CS++;
 
-    // Sumar IP al pitcher
-    let equipoDefiende = esAlta ? 'home' : 'away';
-    let pitcher = estado.pitchers[equipoDefiende];
-    pitcher.IP += 0.1;
-    if (pitcher.IP.toString().endsWith('.3')) pitcher.IP = Math.round(pitcher.IP) + 0.0;
-
-    estado.historial.push(`🚫 ${corredor} fue capturado robando la ${origen === 0 ? '2da' : '3ra'} base (CS).`);
+    estado.historial.push(`🚫 ${corredor} fue capturado robando (CS).`);
 
     if (estado.outs >= 3) {
-        estado.outs = 0;
-        estado.bases = [null, null, null];
-        if (esAlta) { estado.mitad = "Baja"; } 
-        else { estado.mitad = "Alta"; estado.inning++; }
-        estado.historial.push(`--- FIN DEL INNING ---`);
+        estado.outs = 0; estado.bases = [null, null, null];
+        if (esAlta) { estado.mitad = "Baja"; } else { estado.mitad = "Alta"; estado.inning++; }
     }
-
     dibujar();
 }
 
-// 6. MANUALES
 function moverCorredor(origen, destino) {
     let corredor = estado.bases[origen];
     if(!corredor) return;
@@ -468,14 +541,9 @@ function moverCorredor(origen, destino) {
 function anotarCarrera(origen) {
     let corredor = estado.bases[origen];
     if(!corredor) return;
-    
     let esAlta = estado.mitad === "Alta";
-    let equipoDefiende = esAlta ? 'home' : 'away';
-    
-    if(esAlta) estado.carrerasAway++;
-    else estado.carrerasHome++;
-    
-    estado.pitchers[equipoDefiende].R++;
+    if(esAlta) estado.carrerasAway++; else estado.carrerasHome++;
+    estado.pitchers[esAlta ? 'home' : 'away'].R++;
     estado.bases[origen] = null;
     estado.historial.push(`🏃 ${corredor} anotó carrera.`);
     dibujar();
@@ -485,11 +553,26 @@ function cambiarPitcher() {
     let nuevo = prompt("Nombre del nuevo pitcher:");
     if(nuevo) {
         let esAlta = estado.mitad === "Alta";
-        let equipoDefiende = esAlta ? 'home' : 'away';
-        estado.pitchers[equipoDefiende] = { nombre: nuevo, IP: 0, H: 0, R: 0, BB: 0, K: 0 };
+        estado.pitchers[esAlta ? 'home' : 'away'] = { nombre: nuevo, IP: 0, H: 0, R: 0, ER: 0, BB: 0, K: 0 };
         estado.historial.push(`🔄 Cambio de pitcher: entra ${nuevo}.`);
         dibujar();
     }
+}
+
+// 7. COMPARTIR A WHATSAPP
+function compartirWhatsApp() {
+    const area = document.getElementById('area-compartir');
+    html2canvas(area, { scale: 2, backgroundColor: '#121212' }).then(canvas => {
+        canvas.toBlob(function(blob) {
+            const file = new File([blob], 'BoxLive.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({ files: [file], title: 'Resumen BoxLive' }).catch(err => console.log(err));
+            } else {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a'); a.href = url; a.download = 'BoxLive.png'; a.click();
+            }
+        });
+    });
 }
 </script>
 </body>
