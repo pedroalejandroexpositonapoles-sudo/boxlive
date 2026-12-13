@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BoxLive - Narrador Pro</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- LIBRERÍA LOCAL PARA FUNCIONAR SIN INTERNET -->
+    <script src="html2canvas.min.js"></script>
     <style>
         body { background-color: #121212; color: white; font-family: 'Segoe UI', sans-serif; padding: 15px; display: flex; justify-content: center; margin: 0; }
         .contenedor { width: 100%; max-width: 700px; }
@@ -382,7 +383,7 @@ function dibujar() {
     
     actualizarSelectores();
 
-    // Tabla Defensa (Mostrar todas las posiciones siempre)
+    // Tabla Defensa
     let defActual = estado.defensa[vistas.defensa];
     let nombreDefensa = vistas.defensa === 'away' ? estado.config.teamAway : estado.config.teamHome;
     document.getElementById('titulo-tabla-defensa').innerText = `Conexiones - ${nombreDefensa}`;
@@ -766,7 +767,7 @@ function cargarPartido(id) {
 
 function compartirWhatsApp() {
     const area = document.getElementById('area-compartir');
-    // Le damos un fondo oscuro y un padding al capturar
+    // Le damos un fondo oscuro al capturar para que se vea bien
     html2canvas(area, { scale: 2, backgroundColor: '#121212' }).then(canvas => {
         canvas.toBlob(function(blob) {
             const file = new File([blob], 'BoxLive.png', { type: 'image/png' });
