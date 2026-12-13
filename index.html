@@ -41,14 +41,19 @@
         .jugador-box strong { font-size: 16px; color: #F4A261; }
 
         .botones-jugadas { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .botones-corredores { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
         .botones-secundarios { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+        
         button { padding: 12px 5px; font-size: 14px; font-weight: bold; cursor: pointer; background: #0B6E4F; color: white; border: none; border-radius: 5px; transition: 0.2s; }
         button:active { transform: scale(0.95); }
+        
+        .btn-sb { background: #457B9D; }
+        .btn-cs { background: #E63946; }
 
         .tabla-stats, .cronica { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 20px; border: 1px solid #333; text-align: left; }
         h3 { font-size: 16px; color: #F4A261; margin-top: 0; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px;}
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { padding: 8px; border-bottom: 1px solid #333; text-align: center; }
+        th, td { padding: 6px; border-bottom: 1px solid #333; text-align: center; }
         th { color: #aaa; }
         #texto-cronica { font-size: 14px; line-height: 1.5; color: #ccc; white-space: pre-wrap; background: #111; padding: 10px; border-radius: 5px; }
     </style>
@@ -128,6 +133,7 @@
         </div>
     </div>
 
+    <!-- BOTONES DE BATEO -->
     <div class="botones-jugadas">
         <button onclick="jugar('sencillo')">Sencillo</button>
         <button onclick="jugar('doble')">Doble</button>
@@ -138,24 +144,42 @@
         <button onclick="jugar('k')">Strikeout</button>
         <button onclick="jugar('error')">Error</button>
     </div>
+
+    <!-- BOTONES DE CORREDORES (ROBO Y CS) -->
+    <div class="botones-corredores">
+        <button class="btn-sb" onclick="robarBase(1)">🏃 Robo 2da (SB)</button>
+        <button class="btn-sb" onclick="robarBase(2)">🏃 Robo 3ra (SB)</button>
+        <button class="btn-cs" onclick="atrapadoRobando()">🚫 Atrapado (CS)</button>
+    </div>
     
     <div class="botones-secundarios">
         <button onclick="cambiarPitcher()">🔄 Cambio Pitcher</button>
-        <button onclick="jugar('reset')" style="background: #E63946;">Reiniciar Todo</button>
+        <button onclick="jugar('reset')" style="background: #333;">Reiniciar Todo</button>
     </div>
 
+    <!-- TABLA DE BATEO -->
     <div class="tabla-stats">
-        <h3 id="titulo-tabla">Bateo</h3>
+        <h3 id="titulo-tabla-bateo">Bateo</h3>
         <table id="tabla-bateo">
             <thead>
-                <tr><th>Bateador</th><th>AB</th><th>R</th><th>H</th><th>K</th></tr>
+                <tr><th>Bateador</th><th>AB</th><th>R</th><th>H</th><th>K</th><th>SB</th><th>CS</th></tr>
             </thead>
-            <tbody id="cuerpo-bateo">
-                <!-- Se llena con JS -->
-            </tbody>
+            <tbody id="cuerpo-bateo"></tbody>
         </table>
     </div>
 
+    <!-- TABLA DE PITCHEO (NUEVA) -->
+    <div class="tabla-stats">
+        <h3 id="titulo-tabla-pitcheo">Pitcheo</h3>
+        <table id="tabla-pitcheo">
+            <thead>
+                <tr><th>Lanzador</th><th>IP</th><th>H</th><th>R</th><th>BB</th><th>K</th></tr>
+            </thead>
+            <tbody id="cuerpo-pitcheo"></tbody>
+        </table>
+    </div>
+
+    <!-- CRÓNICA -->
     <div class="cronica">
         <h3>La Crónica</h3>
         <div id="texto-cronica">Esperando primera jugada...</div>
@@ -171,11 +195,11 @@ let estado = {
     bases: [null, null, null],
     historial: [],
     stats: { away: [], home: [] },
-    turnoAway: 0, turnoHome: 0,
-    pitcherAway: "", pitcherHome: ""
+    pitchers: { away: {}, home: {} },
+    turnoAway: 0, turnoHome: 0
 };
 
-// 1. GENERAR INPUTS DE ALINEACIÓN
+// 1. GENERAR INPUTS
 window.onload = function() {
     let htmlAway = "", htmlHome = "";
     for(let i=1; i<=9; i++) {
@@ -192,14 +216,18 @@ function iniciarPartido() {
     estado.config.teamHome = document.getElementById('team-home').value || 'Local';
     estado.config.stadium = document.getElementById('stadium').value || 'Estadio';
     estado.config.league = document.getElementById('league').value || 'Liga';
-    estado.pitcherAway = document.getElementById('pitcher-away').value || 'Pitcher 1';
-    estado.pitcherHome = document.getElementById('pitcher-home').value || 'Pitcher 2';
+    
+    let pAway = document.getElementById('pitcher-away').value || 'Pitcher 1';
+    let pHome = document.getElementById('pitcher-home').value || 'Pitcher 2';
+
+    estado.pitchers.away = { nombre: pAway, IP: 0, H: 0, R: 0, BB: 0, K: 0 };
+    estado.pitchers.home = { nombre: pHome, IP: 0, H: 0, R: 0, BB: 0, K: 0 };
 
     estado.stats.away = [];
     estado.stats.home = [];
     for(let i=1; i<=9; i++) {
-        estado.stats.away.push({ nombre: document.getElementById(`away-bat-${i}`).value || `Bateador ${i}`, AB:0, R:0, H:0, K:0 });
-        estado.stats.home.push({ nombre: document.getElementById(`home-bat-${i}`).value || `Bateador ${i}`, AB:0, R:0, H:0, K:0 });
+        estado.stats.away.push({ nombre: document.getElementById(`away-bat-${i}`).value || `Bateador ${i}`, AB:0, R:0, H:0, K:0, SB:0, CS:0 });
+        estado.stats.home.push({ nombre: document.getElementById(`home-bat-${i}`).value || `Bateador ${i}`, AB:0, R:0, H:0, K:0, SB:0, CS:0 });
     }
 
     document.getElementById('setup-screen').style.display = 'none';
@@ -237,18 +265,28 @@ function dibujar() {
 
     let esAlta = estado.mitad === "Alta";
     let equipoBateo = esAlta ? 'away' : 'home';
+    let equipoDefiende = esAlta ? 'home' : 'away';
     let turno = esAlta ? estado.turnoAway : estado.turnoHome;
     
     document.getElementById('bateador-actual').innerText = estado.stats[equipoBateo][turno].nombre;
-    document.getElementById('pitcher-actual').innerText = esAlta ? estado.pitcherHome : estado.pitcherAway;
+    document.getElementById('pitcher-actual').innerText = estado.pitchers[equipoDefiende].nombre;
 
-    document.getElementById('titulo-tabla').innerText = `Bateo - ${esAlta ? estado.config.teamAway : estado.config.teamHome}`;
-    let cuerpo = document.getElementById('cuerpo-bateo');
-    cuerpo.innerHTML = "";
+    // Tabla Bateo
+    document.getElementById('titulo-tabla-bateo').innerText = `Bateo - ${esAlta ? estado.config.teamAway : estado.config.teamHome}`;
+    let cuerpoB = document.getElementById('cuerpo-bateo');
+    cuerpoB.innerHTML = "";
     estado.stats[equipoBateo].forEach(b => {
-        cuerpo.innerHTML += `<tr><td>${b.nombre}</td><td>${b.AB}</td><td>${b.R}</td><td>${b.H}</td><td>${b.K}</td></tr>`;
+        cuerpoB.innerHTML += `<tr><td>${b.nombre}</td><td>${b.AB}</td><td>${b.R}</td><td>${b.H}</td><td>${b.K}</td><td>${b.SB}</td><td>${b.CS}</td></tr>`;
     });
 
+    // Tabla Pitcheo
+    document.getElementById('titulo-tabla-pitcheo').innerText = `Pitcheo - ${esAlta ? estado.config.teamHome : estado.config.teamAway}`;
+    let cuerpoP = document.getElementById('cuerpo-pitcheo');
+    let p = estado.pitchers[equipoDefiende];
+    let ipMostrar = `${Math.floor(p.IP)}.${Math.round((p.IP % 1) * 3)}`; // Formato beisbolero (ej: 1.2)
+    cuerpoP.innerHTML = `<tr><td>${p.nombre}</td><td>${ipMostrar}</td><td>${p.H}</td><td>${p.R}</td><td>${p.BB}</td><td>${p.K}</td></tr>`;
+
+    // Crónica
     let textoC = document.getElementById('texto-cronica');
     textoC.innerText = estado.historial.length === 0 ? "Esperando jugadas..." : estado.historial.slice(-4).reverse().join("\n");
 }
@@ -262,13 +300,22 @@ function jugar(tipo) {
 
     let esAlta = estado.mitad === "Alta";
     let equipoBateo = esAlta ? 'away' : 'home';
+    let equipoDefiende = esAlta ? 'home' : 'away';
     let turno = esAlta ? estado.turnoAway : estado.turnoHome;
     let bateador = estado.stats[equipoBateo][turno];
+    let pitcher = estado.pitchers[equipoDefiende];
+    
     let carreras = 0;
     let msj = "";
 
+    // Sumar IP (Innings Pitcheados) por cada out
+    if (tipo === 'out' || tipo === 'k') {
+        pitcher.IP += 0.1; // 1 out = 0.1
+        if (pitcher.IP.toString().endsWith('.3')) pitcher.IP = Math.round(pitcher.IP) + 0.0; // 0.3 outs = 1 inning
+    }
+
     if (tipo === 'sencillo') {
-        bateador.AB++; bateador.H++;
+        bateador.AB++; bateador.H++; pitcher.H++;
         if(estado.bases[2]) { carreras++; estado.bases[2] = null; }
         if(estado.bases[1]) { estado.bases[2] = estado.bases[1]; estado.bases[1] = null; }
         if(estado.bases[0]) { estado.bases[1] = estado.bases[0]; }
@@ -276,7 +323,7 @@ function jugar(tipo) {
         msj = `${bateador.nombre} conectó sencillo.`;
     } 
     else if (tipo === 'doble') {
-        bateador.AB++; bateador.H++;
+        bateador.AB++; bateador.H++; pitcher.H++;
         if(estado.bases[2]) { carreras++; estado.bases[2] = null; }
         if(estado.bases[1]) { carreras++; estado.bases[1] = null; }
         if(estado.bases[0]) { estado.bases[2] = estado.bases[0]; estado.bases[0] = null; }
@@ -284,18 +331,19 @@ function jugar(tipo) {
         msj = `${bateador.nombre} pegó doble.`;
     }
     else if (tipo === 'triple') {
-        bateador.AB++; bateador.H++;
+        bateador.AB++; bateador.H++; pitcher.H++;
         carreras += estado.bases.filter(b => b).length;
         estado.bases = [null, null, bateador.nombre];
         msj = `${bateador.nombre} bateó triple.`;
     }
     else if (tipo === 'hr') {
-        bateador.AB++; bateador.H++;
+        bateador.AB++; bateador.H++; pitcher.H++;
         carreras += estado.bases.filter(b => b).length + 1;
         estado.bases = [null, null, null];
         msj = `¡${bateador.nombre} conectó HOME RUN!`;
     }
     else if (tipo === 'bb') {
+        pitcher.BB++;
         if(estado.bases[0] && estado.bases[1] && estado.bases[2]) carreras++;
         if(estado.bases[0] && estado.bases[1]) estado.bases[2] = estado.bases[2] || 'Forzado';
         if(estado.bases[0]) estado.bases[1] = estado.bases[1] || 'Forzado';
@@ -307,7 +355,7 @@ function jugar(tipo) {
         msj = `${bateador.nombre} fue out.`;
     }
     else if (tipo === 'k') {
-        bateador.AB++; bateador.K++; estado.outs++;
+        bateador.AB++; bateador.K++; pitcher.K++; estado.outs++;
         msj = `${bateador.nombre} se ponchó.`;
     }
     else if (tipo === 'error') {
@@ -319,6 +367,7 @@ function jugar(tipo) {
     if(carreras > 0) {
         if(esAlta) estado.carrerasAway += carreras;
         else estado.carrerasHome += carreras;
+        pitcher.R += carreras; // Carreras limpias al pitcher
         msj += ` (¡${carreras} carrera/s!)`;
     }
 
@@ -329,7 +378,6 @@ function jugar(tipo) {
         else { estado.mitad = "Alta"; estado.inning++; }
         estado.historial.push(`--- FIN DEL INNING ---`);
     } else {
-        // AQUI ESTÁ LA MAGIA DEL 5TO BATE
         if (esAlta) estado.turnoAway = (estado.turnoAway + 1) % 9;
         else estado.turnoHome = (estado.turnoHome + 1) % 9;
     }
@@ -338,7 +386,76 @@ function jugar(tipo) {
     dibujar();
 }
 
-// 5. MANUALES
+// 5. ROBOS Y CAUGHT STEALING (NUEVO)
+function robarBase(destino) {
+    let origen = destino - 1;
+    let corredor = estado.bases[origen];
+    
+    if(!corredor) {
+        alert(`No hay corredor en ${origen === 0 ? '1ra' : '2da'} base para robar.`);
+        return;
+    }
+
+    if(estado.bases[destino]) {
+        alert("La base destino ya está ocupada.");
+        return;
+    }
+
+    // Mover corredor
+    estado.bases[destino] = corredor;
+    estado.bases[origen] = null;
+
+    // Sumar estadística SB al bateador correspondiente
+    let esAlta = estado.mitad === "Alta";
+    let equipoBateo = esAlta ? 'away' : 'home';
+    let bateador = estado.stats[equipoBateo].find(b => b.nombre === corredor);
+    if(bateador) bateador.SB++;
+
+    estado.historial.push(`🏃 ${corredor} se robó la ${destino === 1 ? '2da' : '3ra'} base (SB).`);
+    dibujar();
+}
+
+function atrapadoRobando() {
+    // Busca un corredor que esté intentando avanzar (prioridad 2da a 3ra, luego 1ra a 2da)
+    let origen = -1;
+    if(estado.bases[1] && !estado.bases[2]) origen = 1; 
+    else if(estado.bases[0] && !estado.bases[1]) origen = 0;
+
+    if(origen === -1) {
+        alert("No hay corredor en posición para ser atrapado robando.");
+        return;
+    }
+
+    let corredor = estado.bases[origen];
+    estado.bases[origen] = null;
+    estado.outs++;
+
+    // Sumar CS al bateador
+    let esAlta = estado.mitad === "Alta";
+    let equipoBateo = esAlta ? 'away' : 'home';
+    let bateador = estado.stats[equipoBateo].find(b => b.nombre === corredor);
+    if(bateador) bateador.CS++;
+
+    // Sumar IP al pitcher
+    let equipoDefiende = esAlta ? 'home' : 'away';
+    let pitcher = estado.pitchers[equipoDefiende];
+    pitcher.IP += 0.1;
+    if (pitcher.IP.toString().endsWith('.3')) pitcher.IP = Math.round(pitcher.IP) + 0.0;
+
+    estado.historial.push(`🚫 ${corredor} fue capturado robando la ${origen === 0 ? '2da' : '3ra'} base (CS).`);
+
+    if (estado.outs >= 3) {
+        estado.outs = 0;
+        estado.bases = [null, null, null];
+        if (esAlta) { estado.mitad = "Baja"; } 
+        else { estado.mitad = "Alta"; estado.inning++; }
+        estado.historial.push(`--- FIN DEL INNING ---`);
+    }
+
+    dibujar();
+}
+
+// 6. MANUALES
 function moverCorredor(origen, destino) {
     let corredor = estado.bases[origen];
     if(!corredor) return;
@@ -351,8 +468,14 @@ function moverCorredor(origen, destino) {
 function anotarCarrera(origen) {
     let corredor = estado.bases[origen];
     if(!corredor) return;
-    if(estado.mitad === "Alta") estado.carrerasAway++;
+    
+    let esAlta = estado.mitad === "Alta";
+    let equipoDefiende = esAlta ? 'home' : 'away';
+    
+    if(esAlta) estado.carrerasAway++;
     else estado.carrerasHome++;
+    
+    estado.pitchers[equipoDefiende].R++;
     estado.bases[origen] = null;
     estado.historial.push(`🏃 ${corredor} anotó carrera.`);
     dibujar();
@@ -361,8 +484,9 @@ function anotarCarrera(origen) {
 function cambiarPitcher() {
     let nuevo = prompt("Nombre del nuevo pitcher:");
     if(nuevo) {
-        if(estado.mitad === "Alta") estado.pitcherHome = nuevo;
-        else estado.pitcherAway = nuevo;
+        let esAlta = estado.mitad === "Alta";
+        let equipoDefiende = esAlta ? 'home' : 'away';
+        estado.pitchers[equipoDefiende] = { nombre: nuevo, IP: 0, H: 0, R: 0, BB: 0, K: 0 };
         estado.historial.push(`🔄 Cambio de pitcher: entra ${nuevo}.`);
         dibujar();
     }
