@@ -9,7 +9,16 @@
         body { background-color: #121212; color: white; font-family: 'Segoe UI', sans-serif; padding: 15px; display: flex; justify-content: center; margin: 0; }
         .contenedor { width: 100%; max-width: 700px; }
 
+        /* --- PANTALLA DE INICIO --- */
+        .header-home { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #333; }
+        .header-home h1 { color: #0B6E4F; font-size: 2rem; margin: 0; }
+        .btn-new { background: #0B6E4F; color: #fff; padding: 10px 20px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .saved-games-list { display: flex; flex-direction: column; gap: 10px; }
+        .saved-game-card { background: #1e1e1e; padding: 15px; border-radius: 8px; border: 1px solid #333; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .saved-game-card:hover { border-color: #F4A261; }
+
         /* --- CONFIGURACIÓN --- */
+        #setup-screen { display: none; }
         .form-group { margin-bottom: 10px; text-align: left; }
         .form-group label { display: block; font-size: 13px; color: #aaa; margin-bottom: 5px; }
         .form-group input { width: 100%; padding: 10px; background: #1e1e1e; color: white; border: 1px solid #444; border-radius: 5px; box-sizing: border-box; font-size: 15px; }
@@ -17,7 +26,12 @@
         .lineup-grid input { padding: 8px; font-size: 13px; background: #1e1e1e; color: white; border: 1px solid #444; border-radius: 5px; }
         .btn-start { width: 100%; padding: 15px; font-size: 18px; font-weight: bold; background: #0B6E4F; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; }
         
-        /* --- MARCADOR Y JUGADORES --- */
+        /* --- JUEGO --- */
+        #game-screen { display: none; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .btn-save { background: #457B9D; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        
+        #area-compartir { background-color: #121212; padding-bottom: 10px; border-radius: 10px; }
         .marcador { background: #1e1e1e; padding: 15px; border-radius: 10px; margin-bottom: 15px; border: 1px solid #333; text-align: center; }
         .marcador div { font-size: 16px; margin-bottom: 5px; color: #F4A261; font-weight: bold; }
         .marcador .scores { font-size: 26px; color: white; margin-top: 10px; }
@@ -28,55 +42,48 @@
         .jugador-box span { display: block; font-size: 11px; color: #aaa; }
         .jugador-box strong { font-size: 15px; color: #F4A261; }
 
-        /* --- DIAMANTE DE BASES --- */
         .zona-bases { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 15px; border: 1px solid #333; display: flex; align-items: center; justify-content: space-between; flex-direction: column; gap: 15px; }
         @media (min-width: 600px) { .zona-bases { flex-direction: row; } }
         
         .diamante-wrapper { width: 220px; height: 180px; position: relative; margin: 0 auto; flex-shrink: 0; }
         .diamante-fondo { width: 100px; height: 100px; border: 2px solid #444; position: absolute; top: 40px; left: 60px; transform: rotate(45deg); background: #2a3a2a; }
-        
-        .base { width: 36px; height: 36px; background: #333; position: absolute; border-radius: 6px; transform: rotate(45deg); transition: all 0.3s ease; border: 2px solid #555; display: flex; justify-content: center; align-items: center; z-index: 2; cursor: pointer;}
+        .base { width: 36px; height: 36px; background: #333; position: absolute; border-radius: 6px; transform: rotate(45deg); transition: all 0.3s ease; border: 2px solid #555; display: flex; justify-content: center; align-items: center; z-index: 2; }
         .base span { transform: rotate(-45deg); display: block; font-size: 18px; }
         .base.ocupada { background: #F4A261 !important; box-shadow: 0 0 20px #F4A261; border-color: #F4A261; }
-        
-        /* Posiciones exactas */
         .b2 { top: 0px; left: 50%; transform: translateX(-50%) rotate(45deg); }
         .b1 { bottom: 25px; right: 20px; }
         .b3 { bottom: 25px; left: 20px; }
-        
         .home-plate { width: 36px; height: 36px; background: transparent; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; justify-content: center; align-items: center; font-size: 24px;}
 
         .panel-corredores { flex: 1; background: #111; padding: 10px; border-radius: 5px; font-size: 13px; text-align: left; width: 100%; }
         .runner-item { display: flex; justify-content: space-between; margin-bottom: 5px; border-bottom: 1px solid #333; padding-bottom: 5px; align-items: center;}
         .runner-item button { background: #0B6E4F; border: none; color: white; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 11px; margin-left: 3px;}
 
-        /* --- BOTONES DE JUGADAS (AHORA JUSTO DEBAJO DE LAS BASES) --- */
         .seccion-botones { margin-bottom: 15px; }
         .seccion-botones h4 { font-size: 12px; color: #888; margin-bottom: 5px; text-transform: uppercase; text-align: left; }
         .botones-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
         .botones-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
-        
         button { padding: 12px 5px; font-size: 14px; font-weight: bold; cursor: pointer; background: #0B6E4F; color: white; border: none; border-radius: 5px; transition: 0.2s; }
         button:active { transform: scale(0.95); }
         .btn-sb { background: #457B9D; }
         .btn-cs { background: #E63946; }
 
-        /* --- TABLAS --- */
+        .team-selector { display: flex; gap: 10px; margin-bottom: 10px; }
+        .btn-tab { flex: 1; padding: 8px; font-size: 13px; background: #222; color: #aaa; border: 1px solid #444; }
+        .btn-tab.active { background: #0B6E4F; color: white; border-color: #0B6E4F; }
+
         .tabla-stats { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 15px; border: 1px solid #333; text-align: left; overflow-x: auto; }
         h3 { font-size: 15px; color: #F4A261; margin-top: 0; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px; text-transform: uppercase;}
         table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 500px; }
         th, td { padding: 6px; border-bottom: 1px solid #333; text-align: center; }
         th { color: #aaa; }
 
-        /* --- TERRENO DE DEFENSA --- */
         .terreno-defensa { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 20px; border: 1px solid #333; text-align: center; }
         .terreno-defensa h3 { color: #F4A261; text-align: center; }
         .campo { position: relative; width: 100%; max-width: 400px; height: 250px; margin: 0 auto; background: #2a3a2a; border-radius: 5px; border: 2px solid #555; overflow: hidden; }
-        
         .pos { position: absolute; width: 42px; height: 42px; background: rgba(0,0,0,0.7); border: 1px solid #fff; border-radius: 50%; color: white; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-direction: column; transition: 0.2s; }
         .pos:hover { background: #0B6E4F; transform: scale(1.1); }
         .pos span { font-size: 10px; color: #F4A261; }
-        
         .pos-LF { top: 20px; left: 30px; }
         .pos-CF { top: 10px; left: 50%; transform: translateX(-50%); }
         .pos-RF { top: 20px; right: 30px; }
@@ -87,7 +94,6 @@
         .pos-P { top: 130px; left: 50%; transform: translateX(-50%); background: rgba(244, 162, 97, 0.3); }
         .pos-C { bottom: 10px; left: 50%; transform: translateX(-50%); }
 
-        /* --- CRÓNICA Y COMPARTIR --- */
         .btn-share { background: #25D366; color: #111; font-size: 16px; width: 100%; padding: 15px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 20px; }
         .cronica { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 20px; border: 1px solid #333; text-align: left; }
         #texto-cronica { font-size: 14px; line-height: 1.5; color: #ccc; white-space: pre-wrap; background: #111; padding: 10px; border-radius: 5px; }
@@ -95,8 +101,19 @@
 </head>
 <body>
 
+<!-- PANTALLA DE INICIO -->
+<div id="home-screen" class="contenedor">
+    <div class="header-home">
+        <h1>BoxLive</h1>
+        <button class="btn-new" onclick="mostrarSetup()">+ Nuevo Partido</button>
+    </div>
+    <h2 style="margin-bottom: 15px; color: #aaa;">Partidos Guardados</h2>
+    <div class="saved-games-list" id="saved-games-list"></div>
+</div>
+
+<!-- CONFIGURACIÓN -->
 <div id="setup-screen" class="contenedor">
-    <h2 style="color: #0B6E4F; margin-bottom: 20px; text-align: center;">BoxLive - Configuración</h2>
+    <h2 style="color: #0B6E4F; margin-bottom: 20px; text-align: center;">Configurar Nuevo Partido</h2>
     <div class="form-group"><label>Equipo Visitante</label><input type="text" id="team-away" value="Cuba"></div>
     <div class="form-group"><label>Equipo Local</label><input type="text" id="team-home" value="Rival"></div>
     <div class="form-group"><label>Estadio</label><input type="text" id="stadium" value="Estadio Latinoamericano"></div>
@@ -112,25 +129,27 @@
         <div class="form-group" style="flex: 1;"><label>Pitcher Local</label><input type="text" id="pitcher-home" value="F. Gómez"></div>
     </div>
     <button onclick="iniciarPartido()" class="btn-start">🎙️ Comenzar Partido</button>
+    <button onclick="volverAlInicio()" style="width: 100%; background: transparent; color: #aaa; border: 1px solid #444; margin-top: 10px;">Cancelar y Volver</button>
 </div>
 
-<div id="game-screen" class="contenedor" style="display: none;">
-    
-    <div id="match-info" style="font-size: 12px; color: #aaa; margin-bottom: 10px; text-transform: uppercase; text-align: center;"></div>
-
-    <!-- MARCADOR -->
-    <div class="marcador" id="marcador">
-        <div id="inning-outs">Alta 1 - 0 Outs</div>
-        <div class="scores"><span id="name-away-display">Leones</span> <span id="score-away">0</span> - <span id="score-home">0</span> <span id="name-home-display">Tigres</span></div>
+<!-- JUEGO -->
+<div id="game-screen" class="contenedor">
+    <div class="top-bar">
+        <button class="btn-save" onclick="guardarPartidoYVolver()">💾 Guardar y Volver</button>
+        <div id="match-info" style="font-size: 12px; color: #aaa; text-transform: uppercase; text-align: right;"></div>
     </div>
 
-    <!-- JUGADORES ACTUALES -->
-    <div class="jugadores-actuales">
-        <div class="jugador-box"><span>BATEADOR</span><strong id="bateador-actual">...</strong></div>
-        <div class="jugador-box"><span>PITCHER</span><strong id="pitcher-actual">...</strong></div>
+    <div id="area-compartir">
+        <div class="marcador" id="marcador">
+            <div id="inning-outs">Alta 1 - 0 Outs</div>
+            <div class="scores"><span id="name-away-display">Leones</span> <span id="score-away">0</span> - <span id="score-home">0</span> <span id="name-home-display">Tigres</span></div>
+        </div>
+        <div class="jugadores-actuales">
+            <div class="jugador-box"><span>BATEADOR</span><strong id="bateador-actual">...</strong></div>
+            <div class="jugador-box"><span>PITCHER</span><strong id="pitcher-actual">...</strong></div>
+        </div>
     </div>
 
-    <!-- ZONA DE BASES Y DIAMANTE -->
     <div class="zona-bases">
         <div class="diamante-wrapper">
             <div class="diamante-fondo"></div>
@@ -144,7 +163,6 @@
         </div>
     </div>
 
-    <!-- BOTONES DE JUGADAS (JUSTO DEBAJO DE LAS BASES, TAL CUAL LA IMAGEN) -->
     <div class="seccion-botones">
         <h4>HITS (CONEXIONES)</h4>
         <div class="botones-grid botones-grid-4">
@@ -172,59 +190,61 @@
         </div>
     </div>
 
-    <!-- TABLA DE CONEXIONES (DEBAJO DE LOS BOTONES) -->
     <div class="tabla-stats">
-        <h3 id="titulo-tabla-defensa">Resumen de Conexiones (Defensa)</h3>
+        <h3 id="titulo-tabla-defensa">Resumen de Conexiones</h3>
+        <div class="team-selector">
+            <button class="btn-tab" onclick="cambiarVista('defensa', 'away')" id="btn-def-away">Visitante</button>
+            <button class="btn-tab active" onclick="cambiarVista('defensa', 'home')" id="btn-def-home">Local</button>
+        </div>
         <table>
             <thead>
-                <tr><th>Posición</th><th>Rolling</th><th>Fly</th><th>Línea</th><th>Total Outs</th></tr>
+                <tr><th>Posición</th><th>Out Rolling</th><th>Out Fly</th><th>Out Línea</th><th>Hits</th><th>Total</th></tr>
             </thead>
             <tbody id="cuerpo-defensa"></tbody>
         </table>
     </div>
 
-    <!-- TABLA DE BATEADORES EN VIVO -->
     <div class="tabla-stats">
         <h3 id="titulo-tabla-bateo">Bateadores en Vivo</h3>
+        <div class="team-selector">
+            <button class="btn-tab active" onclick="cambiarVista('bateo', 'away')" id="btn-bat-away">Visitante</button>
+            <button class="btn-tab" onclick="cambiarVista('bateo', 'home')" id="btn-bat-home">Local</button>
+        </div>
         <table id="tabla-bateo">
-            <thead>
-                <tr><th>Bateador</th><th>AB</th><th>R</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th><th>SB</th><th>CS</th><th>AVG</th></tr>
-            </thead>
+            <thead><tr><th>Bateador</th><th>AB</th><th>R</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th><th>SB</th><th>CS</th><th>AVG</th></tr></thead>
             <tbody id="cuerpo-bateo"></tbody>
         </table>
     </div>
 
-    <!-- COMPARTIR A WHATSAPP -->
-    <button class="btn-share" onclick="compartirWhatsApp()">📤 Compartir Resumen a WhatsApp</button>
-
-    <!-- TERRENO DE DEFENSA -->
-    <div class="terreno-defensa">
-        <h3 id="titulo-terreno">Defensa en el Terreno</h3>
-        <div class="campo">
-            <button class="pos pos-LF" onclick="registrarOutCampo('LF')">LF <span id="c-1">0</span></button>
-            <button class="pos pos-CF" onclick="registrarOutCampo('CF')">CF <span id="c-2">0</span></button>
-            <button class="pos pos-RF" onclick="registrarOutCampo('RF')">RF <span id="c-3">0</span></button>
-            <button class="pos pos-SS" onclick="registrarOutCampo('SS')">SS <span id="c-4">0</span></button>
-            <button class="pos pos-2B" onclick="registrarOutCampo('2B')">2B <span id="c-5">0</span></button>
-            <button class="pos pos-3B" onclick="registrarOutCampo('3B')">3B <span id="c-6">0</span></button>
-            <button class="pos pos-1B" onclick="registrarOutCampo('1B')">1B <span id="c-7">0</span></button>
-            <button class="pos pos-P" onclick="registrarOutCampo('P')">P <span id="c-8">0</span></button>
-            <button class="pos pos-C" onclick="registrarOutCampo('C')">C <span id="c-9">0</span></button>
-        </div>
-    </div>
-
-    <!-- TABLA DE PITCHEO -->
     <div class="tabla-stats">
         <h3 id="titulo-tabla-pitcheo">Pitcheo en Vivo</h3>
+        <div class="team-selector">
+            <button class="btn-tab" onclick="cambiarVista('pitcheo', 'away')" id="btn-pit-away">Visitante</button>
+            <button class="btn-tab active" onclick="cambiarVista('pitcheo', 'home')" id="btn-pit-home">Local</button>
+        </div>
         <table id="tabla-pitcheo">
-            <thead>
-                <tr><th>Lanzador</th><th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>K</th><th>ERA</th></tr>
-            </thead>
+            <thead><tr><th>Lanzador</th><th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>K</th><th>ERA</th></tr></thead>
             <tbody id="cuerpo-pitcheo"></tbody>
         </table>
     </div>
 
-    <!-- CRÓNICA -->
+    <button class="btn-share" onclick="compartirWhatsApp()">📤 Compartir Resumen a WhatsApp</button>
+
+    <div class="terreno-defensa">
+        <h3 id="titulo-terreno">Defensa en el Terreno</h3>
+        <div class="campo">
+            <button class="pos pos-LF" onclick="registrarConexion('LF')">LF <span id="c-1">0</span></button>
+            <button class="pos pos-CF" onclick="registrarConexion('CF')">CF <span id="c-2">0</span></button>
+            <button class="pos pos-RF" onclick="registrarConexion('RF')">RF <span id="c-3">0</span></button>
+            <button class="pos pos-SS" onclick="registrarConexion('SS')">SS <span id="c-4">0</span></button>
+            <button class="pos pos-2B" onclick="registrarConexion('2B')">2B <span id="c-5">0</span></button>
+            <button class="pos pos-3B" onclick="registrarConexion('3B')">3B <span id="c-6">0</span></button>
+            <button class="pos pos-1B" onclick="registrarConexion('1B')">1B <span id="c-7">0</span></button>
+            <button class="pos pos-P" onclick="registrarConexion('P')">P <span id="c-8">0</span></button>
+            <button class="pos pos-C" onclick="registrarConexion('C')">C <span id="c-9">0</span></button>
+        </div>
+    </div>
+
     <div class="cronica">
         <h3>La Crónica</h3>
         <div id="texto-cronica">Esperando jugadas...</div>
@@ -232,7 +252,6 @@
 </div>
 
 <script>
-// ESTADO GLOBAL
 let estado = {
     config: {}, inning: 1, mitad: "Alta", outs: 0,
     carrerasAway: 0, carrerasHome: 0,
@@ -240,12 +259,22 @@ let estado = {
     stats: { away: [], home: [] },
     pitchers: { away: {}, home: {} },
     turnoAway: 0, turnoHome: 0,
-    defensa: { away: { P:{r:0,f:0,l:0}, C:{r:0,f:0,l:0}, '1B':{r:0,f:0,l:0}, '2B':{r:0,f:0,l:0}, '3B':{r:0,f:0,l:0}, SS:{r:0,f:0,l:0}, LF:{r:0,f:0,l:0}, CF:{r:0,f:0,l:0}, RF:{r:0,f:0,l:0} },
-               home: { P:{r:0,f:0,l:0}, C:{r:0,f:0,l:0}, '1B':{r:0,f:0,l:0}, '2B':{r:0,f:0,l:0}, '3B':{r:0,f:0,l:0}, SS:{r:0,f:0,l:0}, LF:{r:0,f:0,l:0}, CF:{r:0,f:0,l:0}, RF:{r:0,f:0,l:0} } }
+    // Agregamos 'h' para los Hits
+    defensa: { away: { P:{r:0,f:0,l:0,h:0}, C:{r:0,f:0,l:0,h:0}, '1B':{r:0,f:0,l:0,h:0}, '2B':{r:0,f:0,l:0,h:0}, '3B':{r:0,f:0,l:0,h:0}, SS:{r:0,f:0,l:0,h:0}, LF:{r:0,f:0,l:0,h:0}, CF:{r:0,f:0,l:0,h:0}, RF:{r:0,f:0,l:0,h:0} },
+               home: { P:{r:0,f:0,l:0,h:0}, C:{r:0,f:0,l:0,h:0}, '1B':{r:0,f:0,l:0,h:0}, '2B':{r:0,f:0,l:0,h:0}, '3B':{r:0,f:0,l:0,h:0}, SS:{r:0,f:0,l:0,h:0}, LF:{r:0,f:0,l:0,h:0}, CF:{r:0,f:0,l:0,h:0}, RF:{r:0,f:0,l:0,h:0} } }
+};
+let vistas = { bateo: 'away', defensa: 'home', pitcheo: 'home' };
+let currentGameId = null;
+
+window.onload = function() {
+    generarInputsLineup();
+    cargarPartidosGuardados();
+    document.getElementById('home-screen').style.display = 'block';
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'none';
 };
 
-// 1. GENERAR INPUTS
-window.onload = function() {
+function generarInputsLineup() {
     let htmlAway = "", htmlHome = "";
     let nombresCuba = ["R. Santos", "Y. Robert", "A. Despaigne", "F. Cepeda", "Y. Gourriel", "L. Moinelo", "E. Arruebarruena", "O. Colas", "C. Moncada"];
     let nombresRival = ["J. Smith", "M. Johnson", "P. Williams", "D. Brown", "R. Davis", "S. Miller", "T. Wilson", "K. Moore", "B. Taylor"];
@@ -255,19 +284,40 @@ window.onload = function() {
     }
     document.getElementById('lineup-away-inputs').innerHTML = htmlAway;
     document.getElementById('lineup-home-inputs').innerHTML = htmlHome;
-};
+}
 
-// 2. INICIAR PARTIDO
+function mostrarSetup() {
+    document.getElementById('home-screen').style.display = 'none';
+    document.getElementById('setup-screen').style.display = 'block';
+}
+
+function volverAlInicio() {
+    document.getElementById('home-screen').style.display = 'block';
+    document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'none';
+    cargarPartidosGuardados();
+}
+
 function iniciarPartido() {
-    estado.config = {
-        teamAway: document.getElementById('team-away').value || 'Visitante',
-        teamHome: document.getElementById('team-home').value || 'Local',
-        stadium: document.getElementById('stadium').value || 'Estadio',
-        league: document.getElementById('league').value || 'Liga'
+    currentGameId = 'game_' + Date.now();
+    estado = {
+        config: {
+            teamAway: document.getElementById('team-away').value || 'Visitante',
+            teamHome: document.getElementById('team-home').value || 'Local',
+            stadium: document.getElementById('stadium').value || 'Estadio',
+            league: document.getElementById('league').value || 'Liga'
+        },
+        inning: 1, mitad: "Alta", outs: 0, carrerasAway: 0, carrerasHome: 0,
+        bases: [null, null, null], historial: [],
+        stats: { away: [], home: [] },
+        pitchers: { 
+            away: { nombre: document.getElementById('pitcher-away').value || 'P. 1', IP: 0, H: 0, R: 0, ER: 0, BB: 0, K: 0 },
+            home: { nombre: document.getElementById('pitcher-home').value || 'P. 2', IP: 0, H: 0, R: 0, ER: 0, BB: 0, K: 0 }
+        },
+        turnoAway: 0, turnoHome: 0,
+        defensa: { away: { P:{r:0,f:0,l:0,h:0}, C:{r:0,f:0,l:0,h:0}, '1B':{r:0,f:0,l:0,h:0}, '2B':{r:0,f:0,l:0,h:0}, '3B':{r:0,f:0,l:0,h:0}, SS:{r:0,f:0,l:0,h:0}, LF:{r:0,f:0,l:0,h:0}, CF:{r:0,f:0,l:0,h:0}, RF:{r:0,f:0,l:0,h:0} },
+                   home: { P:{r:0,f:0,l:0,h:0}, C:{r:0,f:0,l:0,h:0}, '1B':{r:0,f:0,l:0,h:0}, '2B':{r:0,f:0,l:0,h:0}, '3B':{r:0,f:0,l:0,h:0}, SS:{r:0,f:0,l:0,h:0}, LF:{r:0,f:0,l:0,h:0}, CF:{r:0,f:0,l:0,h:0}, RF:{r:0,f:0,l:0,h:0} } }
     };
-    
-    estado.pitchers.away = { nombre: document.getElementById('pitcher-away').value || 'P. 1', IP: 0, H: 0, R: 0, ER: 0, BB: 0, K: 0 };
-    estado.pitchers.home = { nombre: document.getElementById('pitcher-home').value || 'P. 2', IP: 0, H: 0, R: 0, ER: 0, BB: 0, K: 0 };
 
     for(let i=1; i<=9; i++) {
         estado.stats.away.push({ nombre: document.getElementById(`away-bat-${i}`).value, AB:0, R:0, H:0, DB:0, TP:0, HR:0, RBI:0, BB:0, K:0, SB:0, CS:0 });
@@ -275,18 +325,19 @@ function iniciarPartido() {
     }
 
     document.getElementById('setup-screen').style.display = 'none';
+    document.getElementById('home-screen').style.display = 'none';
     document.getElementById('game-screen').style.display = 'block';
+    
     document.getElementById('name-away-display').innerText = estado.config.teamAway;
     document.getElementById('name-home-display').innerText = estado.config.teamHome;
     document.getElementById('match-info').innerText = `${estado.config.league} | ${estado.config.stadium}`;
     dibujar();
 }
 
-// 3. DIBUJAR
 function dibujar() {
     let esAlta = estado.mitad === "Alta";
-    let equipoBateo = esAlta ? 'away' : 'home';
-    let equipoDefiende = esAlta ? 'home' : 'away';
+    let equipoBateoReal = esAlta ? 'away' : 'home';
+    let equipoDefiendeReal = esAlta ? 'home' : 'away';
     let turno = esAlta ? estado.turnoAway : estado.turnoHome;
 
     document.getElementById('inning-outs').innerText = `${estado.mitad} ${estado.inning} - ${estado.outs} Outs`;
@@ -310,76 +361,142 @@ function dibujar() {
     });
     if(!hay) panel.innerHTML = "<em>Bases vacías</em>";
 
-    document.getElementById('bateador-actual').innerText = estado.stats[equipoBateo][turno].nombre;
-    document.getElementById('pitcher-actual').innerText = estado.pitchers[equipoDefiende].nombre;
+    document.getElementById('bateador-actual').innerText = estado.stats[equipoBateoReal][turno].nombre;
+    document.getElementById('pitcher-actual').innerText = estado.pitchers[equipoDefiendeReal].nombre;
     
-    document.getElementById('titulo-terreno').innerText = `Defensa: ${esAlta ? estado.config.teamHome : estado.config.teamAway}`;
+    actualizarSelectores();
 
-    // Actualizar contadores del campo visual
-    let defActual = estado.defensa[equipoDefiende];
-    let posMap = { 'LF':'c-1', 'CF':'c-2', 'RF':'c-3', 'SS':'c-4', '2B':'c-5', '3B':'c-6', '1B':'c-7', 'P':'c-8', 'C':'c-9' };
-    for(let pos in posMap) {
-        let totalPos = defActual[pos].r + defActual[pos].f + defActual[pos].l;
-        document.getElementById(posMap[pos]).innerText = totalPos;
-    }
-
-    // Tabla Defensa (Resumen de Conexiones)
-    document.getElementById('titulo-tabla-defensa').innerText = `Resumen de Conexiones - ${esAlta ? estado.config.teamHome : estado.config.teamAway}`;
+    // Defensa
+    let defActual = estado.defensa[vistas.defensa];
+    let nombreDefensa = vistas.defensa === 'away' ? estado.config.teamAway : estado.config.teamHome;
+    document.getElementById('titulo-tabla-defensa').innerText = `Conexiones - ${nombreDefensa}`;
     let cuerpoD = document.getElementById('cuerpo-defensa');
     cuerpoD.innerHTML = "";
     for(let pos in defActual) {
         let d = defActual[pos];
-        let total = d.r + d.f + d.l;
+        let total = d.r + d.f + d.l + d.h;
         if(total > 0) {
-            cuerpoD.innerHTML += `<tr><td>${pos}</td><td>${d.r}</td><td>${d.f}</td><td>${d.l}</td><td><strong>${total}</strong></td></tr>`;
+            cuerpoD.innerHTML += `<tr><td>${pos}</td><td>${d.r}</td><td>${d.f}</td><td>${d.l}</td><td>${d.h}</td><td><strong>${total}</strong></td></tr>`;
         }
     }
-    if(cuerpoD.innerHTML === "") cuerpoD.innerHTML = `<tr><td colspan="5" style="color:#aaa;">No hay conexiones registradas aún.</td></tr>`;
+    if(cuerpoD.innerHTML === "") cuerpoD.innerHTML = `<tr><td colspan="6" style="color:#aaa;">No hay conexiones registradas.</td></tr>`;
 
-    // Tabla Bateo
-    document.getElementById('titulo-tabla-bateo').innerText = `Bateadores en Vivo - ${esAlta ? estado.config.teamAway : estado.config.teamHome}`;
+    // Bateo
+    let nombreBateo = vistas.bateo === 'away' ? estado.config.teamAway : estado.config.teamHome;
+    document.getElementById('titulo-tabla-bateo').innerText = `Bateadores - ${nombreBateo}`;
     let cuerpoB = document.getElementById('cuerpo-bateo');
     cuerpoB.innerHTML = "";
-    estado.stats[equipoBateo].forEach(b => {
+    estado.stats[vistas.bateo].forEach(b => {
         let avg = b.AB > 0 ? (b.H / b.AB).toFixed(3) : ".000";
         if(avg.startsWith("0")) avg = avg.substring(1);
         cuerpoB.innerHTML += `<tr><td>${b.nombre}</td><td>${b.AB}</td><td>${b.R}</td><td>${b.H}</td><td>${b.DB}</td><td>${b.TP}</td><td>${b.HR}</td><td>${b.RBI}</td><td>${b.BB}</td><td>${b.K}</td><td>${b.SB}</td><td>${b.CS}</td><td>${avg}</td></tr>`;
     });
 
-    // Tabla Pitcheo
+    // Pitcheo
+    let nombrePitcheo = vistas.pitcheo === 'away' ? estado.config.teamAway : estado.config.teamHome;
+    document.getElementById('titulo-tabla-pitcheo').innerText = `Pitcheo - ${nombrePitcheo}`;
     let cuerpoP = document.getElementById('cuerpo-pitcheo');
-    let p = estado.pitchers[equipoDefiende];
+    let p = estado.pitchers[vistas.pitcheo];
     let ipMostrar = `${Math.floor(p.IP)}.${Math.round((p.IP % 1) * 3)}`;
     let era = p.IP > 0 ? ((p.ER * 9) / p.IP).toFixed(2) : "0.00";
     cuerpoP.innerHTML = `<tr><td>${p.nombre}</td><td>${ipMostrar}</td><td>${p.H}</td><td>${p.R}</td><td>${p.ER}</td><td>${p.BB}</td><td>${p.K}</td><td>${era}</td></tr>`;
 
-    // Crónica
+    // Terreno de Defensa
+    let defTerreno = estado.defensa[equipoDefiendeReal];
+    document.getElementById('titulo-terreno').innerText = `Defensa: ${equipoDefiendeReal === 'away' ? estado.config.teamAway : estado.config.teamHome}`;
+    let posMap = { 'LF':'c-1', 'CF':'c-2', 'RF':'c-3', 'SS':'c-4', '2B':'c-5', '3B':'c-6', '1B':'c-7', 'P':'c-8', 'C':'c-9' };
+    for(let pos in posMap) {
+        let totalPos = defTerreno[pos].r + defTerreno[pos].f + defTerreno[pos].l + defTerreno[pos].h;
+        document.getElementById(posMap[pos]).innerText = totalPos;
+    }
+
     let textoC = document.getElementById('texto-cronica');
     textoC.innerText = estado.historial.length === 0 ? "Esperando jugadas..." : estado.historial.slice(-4).reverse().join("\n");
 }
 
-// 4. REGISTRAR OUT DESDE EL TERRENO
-function registrarOutCampo(posicion) {
-    let tipo = prompt(`Out en ${posicion}. Selecciona el tipo:\n1 = Rolling (Rola)\n2 = Fly (Elevado)\n3 = Línea`);
+function cambiarVista(tipo, equipo) {
+    vistas[tipo] = equipo;
+    dibujar();
+}
+
+function actualizarSelectores() {
+    ['bateo', 'defensa', 'pitcheo'].forEach(tipo => {
+        ['away', 'home'].forEach(equipo => {
+            let btn = document.getElementById(`btn-${tipo.substring(0,3)}-${equipo}`);
+            if(btn) {
+                if(vistas[tipo] === equipo) btn.classList.add('active');
+                else btn.classList.remove('active');
+            }
+        });
+    });
+}
+
+// ACTUALIZADO: REGISTRAR DESDE EL CAMPO (AHORA INCLUYE HITS)
+function registrarConexion(posicion) {
+    let tipo = prompt(`Conexión en ${posicion}. Selecciona:\n1 = Out Rolling\n2 = Out Fly\n3 = Out Línea\n4 = Hit Sencillo\n5 = Hit Doble\n6 = Hit Triple\n7 = Jonrón`);
     
-    if(tipo === "1" || tipo === "2" || tipo === "3") {
+    if(tipo >= "1" && tipo <= "7") {
         let esAlta = estado.mitad === "Alta";
         let equipoBateo = esAlta ? 'away' : 'home';
         let equipoDefiende = esAlta ? 'home' : 'away';
         let turno = esAlta ? estado.turnoAway : estado.turnoHome;
         let bateador = estado.stats[equipoBateo][turno];
         let pitcher = estado.pitchers[equipoDefiende];
+        let carreras = 0;
 
         bateador.AB++;
-        estado.outs++;
-        pitcher.IP += 0.1;
-        if (pitcher.IP.toString().endsWith('.3')) pitcher.IP = Math.round(pitcher.IP) + 0.0;
-
         let msj = "";
-        if(tipo === "1") { estado.defensa[equipoDefiende][posicion].r++; msj = `${bateador.nombre} out por Rolling a ${posicion}.`; }
-        if(tipo === "2") { estado.defensa[equipoDefiende][posicion].f++; msj = `${bateador.nombre} out por Fly a ${posicion}.`; }
-        if(tipo === "3") { estado.defensa[equipoDefiende][posicion].l++; msj = `${bateador.nombre} out por Línea a ${posicion}.`; }
 
+        // OUTS
+        if(tipo === "1") { estado.defensa[equipoDefiende][posicion].r++; estado.outs++; pitcher.IP += 0.1; msj = `${bateador.nombre} out por Rolling a ${posicion}.`; }
+        if(tipo === "2") { estado.defensa[equipoDefiende][posicion].f++; estado.outs++; pitcher.IP += 0.1; msj = `${bateador.nombre} out por Fly a ${posicion}.`; }
+        if(tipo === "3") { estado.defensa[equipoDefiende][posicion].l++; estado.outs++; pitcher.IP += 0.1; msj = `${bateador.nombre} out por Línea a ${posicion}.`; }
+        
+        // HITS
+        if(tipo === "4") { // Sencillo
+            estado.defensa[equipoDefiende][posicion].h++;
+            bateador.H++; pitcher.H++;
+            if(estado.bases[2]) { carreras++; bateador.RBI++; estado.bases[2] = null; }
+            if(estado.bases[1]) { estado.bases[2] = estado.bases[1]; estado.bases[1] = null; }
+            if(estado.bases[0]) { estado.bases[1] = estado.bases[0]; }
+            estado.bases[0] = bateador.nombre;
+            msj = `${bateador.nombre} conectó Sencillo a ${posicion}.`;
+        }
+        if(tipo === "5") { // Doble
+            estado.defensa[equipoDefiende][posicion].h++;
+            bateador.H++; bateador.DB++; pitcher.H++;
+            if(estado.bases[2]) { carreras++; bateador.RBI++; estado.bases[2] = null; }
+            if(estado.bases[1]) { carreras++; bateador.RBI++; estado.bases[1] = null; }
+            if(estado.bases[0]) { estado.bases[2] = estado.bases[0]; estado.bases[0] = null; }
+            estado.bases[1] = bateador.nombre;
+            msj = `${bateador.nombre} conectó Doble a ${posicion}.`;
+        }
+        if(tipo === "6") { // Triple
+            estado.defensa[equipoDefiende][posicion].h++;
+            bateador.H++; bateador.TP++; pitcher.H++;
+            carreras += estado.bases.filter(b => b).length;
+            bateador.RBI += carreras;
+            estado.bases = [null, null, bateador.nombre];
+            msj = `${bateador.nombre} conectó Triple a ${posicion}.`;
+        }
+        if(tipo === "7") { // Jonrón
+            estado.defensa[equipoDefiende][posicion].h++;
+            bateador.H++; bateador.HR++; pitcher.H++;
+            carreras += estado.bases.filter(b => b).length + 1;
+            bateador.RBI += carreras;
+            estado.bases = [null, null, null];
+            msj = `¡${bateador.nombre} conectó JONRÓN a ${posicion}!`;
+        }
+
+        if (pitcher.IP.toString().endsWith('.3')) pitcher.IP = Math.round(pitcher.IP) + 0.0;
+        
+        if(carreras > 0) {
+            if(esAlta) estado.carrerasAway += carreras; else estado.carrerasHome += carreras;
+            pitcher.R += carreras; pitcher.ER += carreras;
+            msj += ` (¡${carreras} carrera/s!)`;
+        }
+
+        // Cambio de Inning o Turno
         if (estado.outs >= 3) {
             estado.outs = 0; estado.bases = [null, null, null];
             if (esAlta) { estado.mitad = "Baja"; } else { estado.mitad = "Alta"; estado.inning++; }
@@ -394,7 +511,6 @@ function registrarOutCampo(posicion) {
     }
 }
 
-// 5. JUGADAS DE BATEO
 function jugar(tipo) {
     let esAlta = estado.mitad === "Alta";
     let equipoBateo = esAlta ? 'away' : 'home';
@@ -487,7 +603,6 @@ function jugar(tipo) {
     dibujar();
 }
 
-// 6. ROBOS Y MANUALES
 function robarBase(destino) {
     let origen = destino - 1;
     let corredor = estado.bases[origen];
@@ -559,7 +674,65 @@ function cambiarPitcher() {
     }
 }
 
-// 7. COMPARTIR A WHATSAPP
+// --- GUARDAR Y CARGAR PARTIDOS (LOCALSTORAGE) ---
+function guardarPartidoYVolver() {
+    if(!estado) return;
+    let partidos = JSON.parse(localStorage.getItem('boxlive_partidos')) || [];
+    const index = partidos.findIndex(p => p.id === currentGameId);
+    
+    const partidoData = {
+        id: currentGameId,
+        fecha: new Date().toLocaleDateString(),
+        resumen: `${estado.config.teamAway} ${estado.carrerasAway} - ${estado.carrerasHome} ${estado.config.teamHome}`,
+        data: estado
+    };
+
+    if(index >= 0) partidos[index] = partidoData;
+    else partidos.push(partidoData);
+
+    localStorage.setItem('boxlive_partidos', JSON.stringify(partidos));
+    alert("Partido guardado con éxito.");
+    volverAlInicio();
+}
+
+function cargarPartidosGuardados() {
+    let partidos = JSON.parse(localStorage.getItem('boxlive_partidos')) || [];
+    const lista = document.getElementById('saved-games-list');
+    lista.innerHTML = '';
+    
+    if(partidos.length === 0) {
+        lista.innerHTML = '<p style="color:#aaa;">No hay partidos guardados aún.</p>';
+        return;
+    }
+
+    partidos.forEach(p => {
+        lista.innerHTML += `
+            <div class="saved-game-card" onclick="cargarPartido('${p.id}')">
+                <div>
+                    <h3 style="margin:0; font-size:16px;">${p.resumen}</h3>
+                    <p style="margin:5px 0 0 0; font-size:12px; color:#aaa;">${p.fecha}</p>
+                </div>
+                <button class="btn-new" style="background:#457B9D; padding:5px 15px;">Abrir</button>
+            </div>
+        `;
+    });
+}
+
+function cargarPartido(id) {
+    let partidos = JSON.parse(localStorage.getItem('boxlive_partidos')) || [];
+    const partido = partidos.find(p => p.id === id);
+    if(partido) {
+        estado = partido.data;
+        currentGameId = id;
+        document.getElementById('home-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+        document.getElementById('name-away-display').innerText = estado.config.teamAway;
+        document.getElementById('name-home-display').innerText = estado.config.teamHome;
+        document.getElementById('match-info').innerText = `${estado.config.league} | ${estado.config.stadium}`;
+        dibujar();
+    }
+}
+
 function compartirWhatsApp() {
     const area = document.getElementById('area-compartir');
     html2canvas(area, { scale: 2, backgroundColor: '#121212' }).then(canvas => {
@@ -570,6 +743,7 @@ function compartirWhatsApp() {
             } else {
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a'); a.href = url; a.download = 'BoxLive.png'; a.click();
+                alert("Imagen descargada. Envíala por WhatsApp.");
             }
         });
     });
