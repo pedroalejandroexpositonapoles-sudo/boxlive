@@ -4,11 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BoxLive - Narrador Pro</title>
-    <!-- LIBRERÍA LOCAL PARA FUNCIONAR SIN INTERNET -->
     <script src="html2canvas.min.js"></script>
     <style>
         body { background-color: #121212; color: white; font-family: 'Segoe UI', sans-serif; padding: 15px; display: flex; justify-content: center; margin: 0; }
-        .contenedor { width: 100%; max-width: 700px; }
+        .contenedor { width: 100%; max-width: 1300px; }
 
         /* --- PANTALLA DE INICIO --- */
         .header-home { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #333; }
@@ -19,35 +18,37 @@
         .saved-game-card:hover { border-color: #F4A261; }
 
         /* --- CONFIGURACIÓN --- */
-        #setup-screen { display: none; }
+        #setup-screen { display: none; max-width: 800px; margin: 0 auto; }
         .form-group { margin-bottom: 10px; text-align: left; }
         .form-group label { display: block; font-size: 13px; color: #aaa; margin-bottom: 5px; }
         .form-group input { width: 100%; padding: 10px; background: #1e1e1e; color: white; border: 1px solid #444; border-radius: 5px; box-sizing: border-box; font-size: 15px; }
         .lineup-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
         .lineup-grid input { padding: 8px; font-size: 13px; background: #1e1e1e; color: white; border: 1px solid #444; border-radius: 5px; }
         .btn-start { width: 100%; padding: 15px; font-size: 18px; font-weight: bold; background: #0B6E4F; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; }
-        
+
         /* --- JUEGO --- */
         #game-screen { display: none; }
         .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         .btn-save { background: #457B9D; color: white; padding: 8px 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
-        
-        /* El contenedor de la imagen para WhatsApp */
-        #area-compartir { background-color: #121212; padding: 15px; border-radius: 10px; border: 1px solid #333; }
-        
-        .marcador { background: #1e1e1e; padding: 15px; border-radius: 10px; margin-bottom: 15px; border: 1px solid #333; text-align: center; }
+
+        /* --- LAYOUT DE DOS COLUMNAS (PC) --- */
+        #area-compartir { background-color: #121212; padding: 10px; border-radius: 10px; }
+        .layout { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start; }
+        @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+        .col { display: flex; flex-direction: column; gap: 15px; }
+
+        .marcador { background: #1e1e1e; padding: 15px; border-radius: 10px; border: 1px solid #333; text-align: center; }
         .marcador div { font-size: 16px; margin-bottom: 5px; color: #F4A261; font-weight: bold; }
         .marcador .scores { font-size: 26px; color: white; margin-top: 10px; }
         .marcador span { color: #0B6E4F; font-weight: 900; }
 
-        .jugadores-actuales { display: flex; gap: 10px; margin-bottom: 15px; }
+        .jugadores-actuales { display: flex; gap: 10px; }
         .jugador-box { flex: 1; background: #1e1e1e; padding: 10px; border-radius: 8px; border: 1px solid #333; text-align: center; }
         .jugador-box span { display: block; font-size: 11px; color: #aaa; }
         .jugador-box strong { font-size: 15px; color: #F4A261; }
 
-        .zona-bases { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 15px; border: 1px solid #333; display: flex; align-items: center; justify-content: space-between; flex-direction: column; gap: 15px; }
+        .zona-bases { background: #1e1e1e; border-radius: 10px; padding: 15px; border: 1px solid #333; display: flex; align-items: center; justify-content: space-between; flex-direction: column; gap: 15px; }
         @media (min-width: 600px) { .zona-bases { flex-direction: row; } }
-        
         .diamante-wrapper { width: 220px; height: 180px; position: relative; margin: 0 auto; flex-shrink: 0; }
         .diamante-fondo { width: 100px; height: 100px; border: 2px solid #444; position: absolute; top: 40px; left: 60px; transform: rotate(45deg); background: #2a3a2a; }
         .base { width: 36px; height: 36px; background: #333; position: absolute; border-radius: 6px; transform: rotate(45deg); transition: all 0.3s ease; border: 2px solid #555; display: flex; justify-content: center; align-items: center; z-index: 2; }
@@ -62,8 +63,7 @@
         .runner-item { display: flex; justify-content: space-between; margin-bottom: 5px; border-bottom: 1px solid #333; padding-bottom: 5px; align-items: center;}
         .runner-item button { background: #0B6E4F; border: none; color: white; padding: 4px 8px; border-radius: 3px; cursor: pointer; font-size: 11px; margin-left: 3px;}
 
-        /* BOTONES JUSTO DEBAJO DE LAS BASES */
-        .seccion-botones { margin-bottom: 15px; }
+        .seccion-botones { margin-bottom: 0; }
         .seccion-botones h4 { font-size: 12px; color: #888; margin-bottom: 5px; text-transform: uppercase; text-align: left; }
         .botones-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
         .botones-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
@@ -77,13 +77,18 @@
         .btn-tab { flex: 1; padding: 8px; font-size: 13px; background: #222; color: #aaa; border: 1px solid #444; }
         .btn-tab.active { background: #0B6E4F; color: white; border-color: #0B6E4F; }
 
-        .tabla-stats { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 15px; border: 1px solid #333; text-align: left; overflow-x: auto; }
+        .tabla-stats { background: #1e1e1e; border-radius: 10px; padding: 15px; border: 1px solid #333; text-align: left; overflow-x: auto; }
         h3 { font-size: 15px; color: #F4A261; margin-top: 0; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px; text-transform: uppercase;}
-        table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 500px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 400px; }
         th, td { padding: 6px; border-bottom: 1px solid #333; text-align: center; }
         th { color: #aaa; }
 
-        .terreno-defensa { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 20px; border: 1px solid #333; text-align: center; }
+        .cronica { background: #1e1e1e; border-radius: 10px; padding: 15px; border: 1px solid #333; text-align: left; }
+        #texto-cronica { font-size: 14px; line-height: 1.5; color: #ccc; white-space: pre-wrap; background: #111; padding: 10px; border-radius: 5px; }
+
+        .btn-share { background: #25D366; color: #111; font-size: 16px; width: 100%; padding: 15px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; }
+
+        .terreno-defensa { background: #1e1e1e; border-radius: 10px; padding: 15px; border: 1px solid #333; text-align: center; }
         .terreno-defensa h3 { color: #F4A261; text-align: center; }
         .campo { position: relative; width: 100%; max-width: 400px; height: 250px; margin: 0 auto; background: #2a3a2a; border-radius: 5px; border: 2px solid #555; overflow: hidden; }
         .pos { position: absolute; width: 42px; height: 42px; background: rgba(0,0,0,0.7); border: 1px solid #fff; border-radius: 50%; color: white; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-direction: column; transition: 0.2s; }
@@ -98,10 +103,6 @@
         .pos-1B { top: 150px; right: 50px; }
         .pos-P { top: 130px; left: 50%; transform: translateX(-50%); background: rgba(244, 162, 97, 0.3); }
         .pos-C { bottom: 10px; left: 50%; transform: translateX(-50%); }
-
-        .btn-share { background: #25D366; color: #111; font-size: 16px; width: 100%; padding: 15px; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; margin-bottom: 20px; margin-top: 10px; }
-        .cronica { background: #1e1e1e; border-radius: 10px; padding: 15px; margin-bottom: 10px; border: 1px solid #333; text-align: left; }
-        #texto-cronica { font-size: 14px; line-height: 1.5; color: #ccc; white-space: pre-wrap; background: #111; padding: 10px; border-radius: 5px; }
     </style>
 </head>
 <body>
@@ -144,125 +145,132 @@
         <div id="match-info" style="font-size: 12px; color: #aaa; text-transform: uppercase; text-align: right;"></div>
     </div>
 
-    <!-- INICIO DEL ÁREA QUE SE CAPTURA PARA WHATSAPP -->
+    <!-- ÁREA QUE SE CAPTURA PARA WHATSAPP (ambas columnas) -->
     <div id="area-compartir">
-        <div class="marcador" id="marcador">
-            <div id="inning-outs">Alta 1 - 0 Outs</div>
-            <div class="scores"><span id="name-away-display">Leones</span> <span id="score-away">0</span> - <span id="score-home">0</span> <span id="name-home-display">Tigres</span></div>
-        </div>
-        
-        <div class="jugadores-actuales">
-            <div class="jugador-box"><span>BATEADOR</span><strong id="bateador-actual">...</strong></div>
-            <div class="jugador-box"><span>PITCHER</span><strong id="pitcher-actual">...</strong></div>
-        </div>
+        <div class="layout">
 
-        <div class="zona-bases">
-            <div class="diamante-wrapper">
-                <div class="diamante-fondo"></div>
-                <div class="base b2" id="base2"><span>2️⃣</span></div>
-                <div class="base b3" id="base3"><span>3️⃣</span></div>
-                <div class="base b1" id="base1"><span>1️⃣</span></div>
-                <div class="home-plate">🟥</div>
-            </div>
-            <div class="panel-corredores" id="runners-list">
-                <em>Bases vacías</em>
-            </div>
-        </div>
+            <!-- ================= COLUMNA IZQUIERDA ================= -->
+            <div class="col">
+                <div class="marcador" id="marcador">
+                    <div id="inning-outs">Alta 1 - 0 Outs</div>
+                    <div class="scores"><span id="name-away-display">Leones</span> <span id="score-away">0</span> - <span id="score-home">0</span> <span id="name-home-display">Tigres</span></div>
+                </div>
 
-        <!-- BOTONES JUSTO AQUÍ, DEBAJO DE LAS BASES -->
-        <!-- Se usa data-html2canvas-ignore="true" para que no salgan en la foto de WhatsApp -->
-        <div data-html2canvas-ignore="true">
-            <div class="seccion-botones">
-                <h4>HITS (CONEXIONES)</h4>
-                <div class="botones-grid botones-grid-4">
-                    <button onclick="jugar('sencillo')">Sencillo (1B)</button>
-                    <button onclick="jugar('doble')">Doble (2B)</button>
-                    <button onclick="jugar('triple')">Triple (3B)</button>
-                    <button onclick="jugar('hr')">Jonrón (HR)</button>
+                <div class="jugadores-actuales">
+                    <div class="jugador-box"><span>BATEADOR</span><strong id="bateador-actual">...</strong></div>
+                    <div class="jugador-box"><span>PITCHER</span><strong id="pitcher-actual">...</strong></div>
+                </div>
+
+                <div class="zona-bases">
+                    <div class="diamante-wrapper">
+                        <div class="diamante-fondo"></div>
+                        <div class="base b2" id="base2"><span>2️⃣</span></div>
+                        <div class="base b3" id="base3"><span>3️⃣</span></div>
+                        <div class="base b1" id="base1"><span>1️⃣</span></div>
+                        <div class="home-plate">🟥</div>
+                    </div>
+                    <div class="panel-corredores" id="runners-list">
+                        <em>Bases vacías</em>
+                    </div>
+                </div>
+
+                <!-- BOTONES (no salen en la imagen de WhatsApp) -->
+                <div data-html2canvas-ignore="true">
+                    <div class="seccion-botones">
+                        <h4>HITS (CONEXIONES)</h4>
+                        <div class="botones-grid botones-grid-4">
+                            <button onclick="jugar('sencillo')">Sencillo (1B)</button>
+                            <button onclick="jugar('doble')">Doble (2B)</button>
+                            <button onclick="jugar('triple')">Triple (3B)</button>
+                            <button onclick="jugar('hr')">Jonrón (HR)</button>
+                        </div>
+                    </div>
+
+                    <div class="seccion-botones" style="margin-top: 12px;">
+                        <h4>ACCIONES DE CORREDORES Y ESPECIALES</h4>
+                        <div class="botones-grid">
+                            <button onclick="jugar('bb')">Base x Bolas</button>
+                            <button onclick="jugar('ibb')">Intencional (IBB)</button>
+                            <button onclick="jugar('hbp')">Golpeado (HBP)</button>
+                            <button class="btn-error" onclick="jugar('error')">Error (E)</button>
+                            <button onclick="jugar('fc')">Selección (FC)</button>
+                            <button class="btn-sb" onclick="robarBase(1)">Robo 2da (SB)</button>
+                            <button class="btn-sb" onclick="robarBase(2)">Robo 3ra (SB)</button>
+                            <button class="btn-cs" onclick="atrapadoRobando()">Atrapado (CS)</button>
+                            <button onclick="jugar('wild_pitch')">Wild Pitch</button>
+                            <button onclick="jugar('passed_ball')">Bola Pasada</button>
+                            <button onclick="cambiarPitcher()" style="grid-column: span 2;">🔄 Cambio Pitcher</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tabla-stats">
+                    <h3 id="titulo-tabla-defensa">Resumen de Conexiones</h3>
+                    <div class="team-selector">
+                        <button class="btn-tab" onclick="cambiarVista('defensa', 'away')" id="btn-def-away">Visitante</button>
+                        <button class="btn-tab active" onclick="cambiarVista('defensa', 'home')" id="btn-def-home">Local</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr><th>Posición</th><th>Out Rolling</th><th>Out Fly</th><th>Out Línea</th><th>Hits</th><th>Total</th></tr>
+                        </thead>
+                        <tbody id="cuerpo-defensa"></tbody>
+                    </table>
                 </div>
             </div>
 
-            <div class="seccion-botones">
-                <h4>ACCIONES DE CORREDORES Y ESPECIALES</h4>
-                <div class="botones-grid">
-                    <button onclick="jugar('bb')">Base x Bolas</button>
-                    <button onclick="jugar('ibb')">Intencional (IBB)</button>
-                    <button onclick="jugar('hbp')">Golpeado (HBP)</button>
-                    <button class="btn-error" onclick="jugar('error')">Error (E)</button>
-                    <button onclick="jugar('fc')">Selección (FC)</button>
-                    <button class="btn-sb" onclick="robarBase(1)">Robo 2da (SB)</button>
-                    <button class="btn-sb" onclick="robarBase(2)">Robo 3ra (SB)</button>
-                    <button class="btn-cs" onclick="atrapadoRobando()">Atrapado (CS)</button>
-                    <button onclick="jugar('wild_pitch')">Wild Pitch</button>
-                    <button onclick="jugar('passed_ball')">Bola Pasada</button>
-                    <button onclick="cambiarPitcher()" style="grid-column: span 2;">🔄 Cambio Pitcher</button>
+            <!-- ================= COLUMNA DERECHA ================= -->
+            <div class="col">
+                <div class="tabla-stats">
+                    <h3 id="titulo-tabla-bateo">Bateadores en Vivo</h3>
+                    <div class="team-selector">
+                        <button class="btn-tab active" onclick="cambiarVista('bateo', 'away')" id="btn-bat-away">Visitante</button>
+                        <button class="btn-tab" onclick="cambiarVista('bateo', 'home')" id="btn-bat-home">Local</button>
+                    </div>
+                    <table id="tabla-bateo">
+                        <thead><tr><th>Bateador</th><th>AB</th><th>R</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th><th>SB</th><th>CS</th><th>AVG</th></tr></thead>
+                        <tbody id="cuerpo-bateo"></tbody>
+                    </table>
+                </div>
+
+                <div class="tabla-stats">
+                    <h3 id="titulo-tabla-pitcheo">Pitcheo en Vivo</h3>
+                    <div class="team-selector">
+                        <button class="btn-tab" onclick="cambiarVista('pitcheo', 'away')" id="btn-pit-away">Visitante</button>
+                        <button class="btn-tab active" onclick="cambiarVista('pitcheo', 'home')" id="btn-pit-home">Local</button>
+                    </div>
+                    <table id="tabla-pitcheo">
+                        <thead><tr><th>Lanzador</th><th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>K</th><th>ERA</th></tr></thead>
+                        <tbody id="cuerpo-pitcheo"></tbody>
+                    </table>
+                </div>
+
+                <div class="cronica">
+                    <h3>La Crónica</h3>
+                    <div id="texto-cronica">Esperando jugadas...</div>
+                </div>
+
+                <button class="btn-share" data-html2canvas-ignore="true" onclick="compartirWhatsApp()">📤 Compartir Resumen a WhatsApp</button>
+
+                <div class="terreno-defensa" data-html2canvas-ignore="true">
+                    <h3 id="titulo-terreno">Defensa en el Terreno</h3>
+                    <div class="campo">
+                        <button class="pos pos-LF" onclick="registrarConexion('LF')">LF <span id="c-1">0</span></button>
+                        <button class="pos pos-CF" onclick="registrarConexion('CF')">CF <span id="c-2">0</span></button>
+                        <button class="pos pos-RF" onclick="registrarConexion('RF')">RF <span id="c-3">0</span></button>
+                        <button class="pos pos-SS" onclick="registrarConexion('SS')">SS <span id="c-4">0</span></button>
+                        <button class="pos pos-2B" onclick="registrarConexion('2B')">2B <span id="c-5">0</span></button>
+                        <button class="pos pos-3B" onclick="registrarConexion('3B')">3B <span id="c-6">0</span></button>
+                        <button class="pos pos-1B" onclick="registrarConexion('1B')">1B <span id="c-7">0</span></button>
+                        <button class="pos pos-P" onclick="registrarConexion('P')">P <span id="c-8">0</span></button>
+                        <button class="pos pos-C" onclick="registrarConexion('C')">C <span id="c-9">0</span></button>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- TABLAS -->
-        <div class="tabla-stats">
-            <h3 id="titulo-tabla-defensa">Resumen de Conexiones</h3>
-            <div class="team-selector">
-                <button class="btn-tab" onclick="cambiarVista('defensa', 'away')" id="btn-def-away">Visitante</button>
-                <button class="btn-tab active" onclick="cambiarVista('defensa', 'home')" id="btn-def-home">Local</button>
-            </div>
-            <table>
-                <thead>
-                    <tr><th>Posición</th><th>Out Rolling</th><th>Out Fly</th><th>Out Línea</th><th>Hits</th><th>Total</th></tr>
-                </thead>
-                <tbody id="cuerpo-defensa"></tbody>
-            </table>
-        </div>
-
-        <div class="tabla-stats">
-            <h3 id="titulo-tabla-bateo">Bateadores en Vivo</h3>
-            <div class="team-selector">
-                <button class="btn-tab active" onclick="cambiarVista('bateo', 'away')" id="btn-bat-away">Visitante</button>
-                <button class="btn-tab" onclick="cambiarVista('bateo', 'home')" id="btn-bat-home">Local</button>
-            </div>
-            <table id="tabla-bateo">
-                <thead><tr><th>Bateador</th><th>AB</th><th>R</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th><th>SB</th><th>CS</th><th>AVG</th></tr></thead>
-                <tbody id="cuerpo-bateo"></tbody>
-            </table>
-        </div>
-
-        <div class="tabla-stats">
-            <h3 id="titulo-tabla-pitcheo">Pitcheo en Vivo</h3>
-            <div class="team-selector">
-                <button class="btn-tab" onclick="cambiarVista('pitcheo', 'away')" id="btn-pit-away">Visitante</button>
-                <button class="btn-tab active" onclick="cambiarVista('pitcheo', 'home')" id="btn-pit-home">Local</button>
-            </div>
-            <table id="tabla-pitcheo">
-                <thead><tr><th>Lanzador</th><th>IP</th><th>H</th><th>R</th><th>ER</th><th>BB</th><th>K</th><th>ERA</th></tr></thead>
-                <tbody id="cuerpo-pitcheo"></tbody>
-            </table>
-        </div>
-
-        <div class="cronica">
-            <h3>La Crónica</h3>
-            <div id="texto-cronica">Esperando jugadas...</div>
         </div>
     </div>
     <!-- FIN DEL ÁREA DE CAPTURA -->
-
-    <button class="btn-share" onclick="compartirWhatsApp()">📤 Compartir Resumen a WhatsApp</button>
-
-    <!-- TERRENO DE DEFENSA -->
-    <div class="terreno-defensa">
-        <h3 id="titulo-terreno">Defensa en el Terreno</h3>
-        <div class="campo">
-            <button class="pos pos-LF" onclick="registrarConexion('LF')">LF <span id="c-1">0</span></button>
-            <button class="pos pos-CF" onclick="registrarConexion('CF')">CF <span id="c-2">0</span></button>
-            <button class="pos pos-RF" onclick="registrarConexion('RF')">RF <span id="c-3">0</span></button>
-            <button class="pos pos-SS" onclick="registrarConexion('SS')">SS <span id="c-4">0</span></button>
-            <button class="pos pos-2B" onclick="registrarConexion('2B')">2B <span id="c-5">0</span></button>
-            <button class="pos pos-3B" onclick="registrarConexion('3B')">3B <span id="c-6">0</span></button>
-            <button class="pos pos-1B" onclick="registrarConexion('1B')">1B <span id="c-7">0</span></button>
-            <button class="pos pos-P" onclick="registrarConexion('P')">P <span id="c-8">0</span></button>
-            <button class="pos pos-C" onclick="registrarConexion('C')">C <span id="c-9">0</span></button>
-        </div>
-    </div>
 </div>
 
 <script>
@@ -767,7 +775,6 @@ function cargarPartido(id) {
 
 function compartirWhatsApp() {
     const area = document.getElementById('area-compartir');
-    // Le damos un fondo oscuro al capturar para que se vea bien
     html2canvas(area, { scale: 2, backgroundColor: '#121212' }).then(canvas => {
         canvas.toBlob(function(blob) {
             const file = new File([blob], 'BoxLive.png', { type: 'image/png' });
