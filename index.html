@@ -601,6 +601,10 @@ function registrarConexion(posicion) {
 
 function jugar(tipo) {
     let nombreError = null;
+    let fcPosicion = null;
+    let fcTipoConexion = null;
+    let fcOut = null;
+
     if(tipo === 'error') {
         let esAltaTmp = estado.mitad === "Alta";
         let equipoDefiendeTmp = esAltaTmp ? 'home' : 'away';
@@ -611,6 +615,32 @@ function jugar(tipo) {
         if(resp === null) return;
         let index = parseInt(resp) - 1;
         nombreError = (index >= 0 && index < 9) ? defensores[index].nombre : "un defensor";
+    }
+
+    if(tipo === 'fc') {
+        let posResp = prompt("Selección (FC). ¿Desde qué posición?\n1=LF 2=CF 3=RF 4=SS 5=2B 6=3B 7=1B 8=P 9=C");
+        if(posResp === null) return;
+        let posMap = {1:'LF', 2:'CF', 3:'RF', 4:'SS', 5:'2B', 6:'3B', 7:'1B', 8:'P', 9:'C'};
+        fcPosicion = posMap[parseInt(posResp)];
+        if(!fcPosicion) return;
+
+        let tipoResp = prompt("Tipo de conexión:\n1 = Rolling\n2 = Fly\n3 = Línea");
+        if(tipoResp === null) return;
+        fcTipoConexion = tipoResp === "1" ? 'r' : tipoResp === "2" ? 'f' : 'l';
+
+        let opciones = [];
+        let menu = "¿Cuál fue el out?\n\n";
+        if(estado.bases[0]) { menu += `${opciones.length+1}. Corredor de 1ra (out en 2da)\n`; opciones.push(0); }
+        if(estado.bases[1]) { menu += `${opciones.length+1}. Corredor de 2da (out en 3ra)\n`; opciones.push(1); }
+        if(estado.bases[2]) { menu += `${opciones.length+1}. Corredor de 3ra (out en home)\n`; opciones.push(2); }
+        menu += `${opciones.length+1}. Bateador (out en 1ra)\n`; opciones.push(3);
+        menu += `${opciones.length+1}. Ninguno (todos a salvo)\n`; opciones.push(4);
+
+        let outResp = prompt(menu);
+        if(outResp === null) return;
+        let outIdx = parseInt(outResp) - 1;
+        if(outIdx < 0 || outIdx >= opciones.length) return;
+        fcOut = opciones[outIdx];
     }
 
     guardarEstadoParaDeshacer();
@@ -744,10 +774,42 @@ function jugar(tipo) {
         msj = `${bateador.nombre} llegó a base por Error de ${nombreError}.`;
     }
     else if (tipo === 'fc') {
-        bateador.AB++; estado.outs++;
-        if(estado.bases[0]) estado.bases[0] = null;
-        estado.bases[0] = bateador.nombre;
-        msj = `Selección (FC) a ${bateador.nombre}.`;
+        bateador.AB++;
+        if(fcPosicion && fcTipoConexion) {
+            estado.defensa[equipoDefiende][fcPosicion][fcTipoConexion]++;
+        }
+        let tipoNombre = fcTipoConexion === 'r' ? 'Rolling' : fcTipoConexion === 'f' ? 'Fly' : 'Línea';
+
+        if(fcOut === 0) {
+            let out1ra = estado.bases[0];
+            estado.bases[0] = bateador.nombre;
+            estado.outs++;
+            msj = `FC ${tipoNombre} a ${fcPosicion}: ${out1ra} out en 2da, ${bateador.nombre} a 1ra.`;
+        } else if(fcOut === 1) {
+            let out2da = estado.bases[1];
+            estado.bases[1] = null;
+            if(estado.bases[0]) { estado.bases[1] = estado.bases[0]; estado.bases[0] = null; }
+            estado.bases[0] = bateador.nombre;
+            estado.outs++;
+            msj = `FC ${tipoNombre} a ${fcPosicion}: ${out2da} out en 3ra, ${bateador.nombre} a 1ra.`;
+        } else if(fcOut === 2) {
+            let out3ra = estado.bases[2];
+            estado.bases[2] = null;
+            if(estado.bases[1]) { estado.bases[2] = estado.bases[1]; estado.bases[1] = null; }
+            if(estado.bases[0]) { estado.bases[1] = estado.bases[0]; estado.bases[0] = null; }
+            estado.bases[0] = bateador.nombre;
+            estado.outs++;
+            msj = `FC ${tipoNombre} a ${fcPosicion}: ${out3ra} out en home, ${bateador.nombre} a 1ra.`;
+        } else if(fcOut === 3) {
+            estado.outs++;
+            msj = `FC ${tipoNombre} a ${fcPosicion}: ${bateador.nombre} out en 1ra.`;
+        } else if(fcOut === 4) {
+            if(estado.bases[2]) { carreras++; estado.bases[2] = null; }
+            if(estado.bases[1]) { estado.bases[2] = estado.bases[1]; estado.bases[1] = null; }
+            if(estado.bases[0]) { estado.bases[1] = estado.bases[0]; }
+            estado.bases[0] = bateador.nombre;
+            msj = `FC ${tipoNombre} a ${fcPosicion}: todos a salvo, ${bateador.nombre} a 1ra.`;
+        }
     }
     else if (tipo === 'wild_pitch' || tipo === 'passed_ball') {
         if(estado.bases[2]) { carreras++; estado.bases[2] = null; }
