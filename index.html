@@ -62,6 +62,16 @@
         .btn-error { background: #F4A261; color: #121212; }
         .btn-ponche { background: #7d3c98; }
         .btn-ponche:hover { background: #6c3483; }
+        .btn-dp { background: #d35400; }
+        .btn-dp:hover { background: #b84700; }
+        .btn-tp { background: #c0392b; }
+        .btn-tp:hover { background: #a53022; }
+        .btn-especial { background: #16a085; }
+        .btn-especial:hover { background: #138d75; }
+        .btn-pickoff { background: #5D6D7E; }
+        .btn-pickoff:hover { background: #4a5568; }
+        .btn-balk { background: #8e44ad; }
+        .btn-balk:hover { background: #7d3c98; }
         .btn-undo { background: #6c757d; color: white; font-weight: bold; }
         .btn-undo:disabled { opacity: 0.4; cursor: not-allowed; }
         .btn-undo:not(:disabled):hover { background: #5a6268; }
@@ -131,7 +141,6 @@
     <div id="area-compartir">
         <div class="layout">
 
-            <!-- ================= COLUMNA IZQUIERDA ================= -->
             <div class="col">
                 <div class="marcador" id="marcador">
                     <div id="inning-outs">Alta 1 - 0 Outs</div>
@@ -176,19 +185,49 @@
                     </div>
 
                     <div class="seccion-botones" style="margin-top: 12px;">
-                        <h4>ACCIONES DE CORREDORES Y ESPECIALES</h4>
+                        <h4>MATANZAS</h4>
+                        <div class="botones-grid botones-grid-2">
+                            <button class="btn-dp" onclick="jugar('dp')">Doble Play (2 outs)</button>
+                            <button class="btn-tp" onclick="jugar('tp')">Triple Play (3 outs)</button>
+                        </div>
+                    </div>
+
+                    <div class="seccion-botones" style="margin-top: 12px;">
+                        <h4>BATEO ESPECIAL</h4>
+                        <div class="botones-grid">
+                            <button class="btn-especial" onclick="jugar('sac_fly')">Elevado Sacrificio</button>
+                            <button class="btn-especial" onclick="jugar('sac_bunt')">Toque Sacrificio</button>
+                            <button class="btn-especial" onclick="jugar('fc')">Selección (FC)</button>
+                        </div>
+                    </div>
+
+                    <div class="seccion-botones" style="margin-top: 12px;">
+                        <h4>BASES Y ERRORES</h4>
                         <div class="botones-grid">
                             <button onclick="jugar('bb')">Base x Bolas</button>
                             <button onclick="jugar('ibb')">Intencional (IBB)</button>
                             <button onclick="jugar('hbp')">Golpeado (HBP)</button>
                             <button class="btn-error" onclick="jugar('error')">Error (E)</button>
-                            <button onclick="jugar('fc')">Selección (FC)</button>
-                            <button class="btn-sb" onclick="robarBase(1)">Robo 2da (SB)</button>
-                            <button class="btn-sb" onclick="robarBase(2)">Robo 3ra (SB)</button>
+                        </div>
+                    </div>
+
+                    <div class="seccion-botones" style="margin-top: 12px;">
+                        <h4>CORREDORES</h4>
+                        <div class="botones-grid">
+                            <button class="btn-sb" onclick="robarBase(1)">Robo 2da</button>
+                            <button class="btn-sb" onclick="robarBase(2)">Robo 3ra</button>
                             <button class="btn-cs" onclick="atrapadoRobando()">Atrapado (CS)</button>
+                            <button class="btn-pickoff" onclick="pickoff()">Pickoff</button>
                             <button onclick="jugar('wild_pitch')">Wild Pitch</button>
                             <button onclick="jugar('passed_ball')">Bola Pasada</button>
-                            <button onclick="cambiarPitcher()" style="grid-column: span 2;">🔄 Cambio Pitcher</button>
+                        </div>
+                    </div>
+
+                    <div class="seccion-botones" style="margin-top: 12px;">
+                        <h4>MISCELÁNEOS</h4>
+                        <div class="botones-grid botones-grid-2">
+                            <button class="btn-balk" onclick="jugar('balk')">Balk</button>
+                            <button onclick="cambiarPitcher()">🔄 Cambio Pitcher</button>
                         </div>
                     </div>
 
@@ -215,7 +254,6 @@
                 </div>
             </div>
 
-            <!-- ================= COLUMNA DERECHA ================= -->
             <div class="col">
                 <div class="tabla-stats">
                     <h3 id="titulo-tabla-bateo">Bateadores en Vivo</h3>
@@ -638,6 +676,61 @@ function jugar(tipo) {
         if (pitcher.IP.toString().endsWith('.3')) pitcher.IP = Math.round(pitcher.IP) + 0.0;
         msj = tipo === 'ponche_mirando' ? `${bateador.nombre} se ponchó mirando.` : `${bateador.nombre} se ponchó.`;
     }
+    else if (tipo === 'dp') {
+        bateador.AB++;
+        estado.outs += 2;
+        if(estado.bases[0]) estado.bases[0] = null;
+        msj = `¡DOBLE PLAY! ${bateador.nombre} bateó para dos outs.`;
+    }
+    else if (tipo === 'tp') {
+        bateador.AB++;
+        estado.outs = 3;
+        estado.bases = [null, null, null];
+        msj = `¡TRIPLE PLAY! ${bateador.nombre} bateó para tres outs.`;
+    }
+    else if (tipo === 'sac_fly') {
+        estado.outs++;
+        if(estado.bases[2]) {
+            let corredor3 = estado.bases[2];
+            carreras++;
+            bateador.RBI++;
+            estado.bases[2] = null;
+            msj = `${bateador.nombre} elevado de sacrificio. Anota ${corredor3}.`;
+        } else {
+            msj = `${bateador.nombre} elevado de sacrificio.`;
+        }
+        if(estado.bases[1] && !estado.bases[2]) {
+            estado.bases[2] = estado.bases[1];
+            estado.bases[1] = null;
+        }
+        if(estado.bases[0] && !estado.bases[1]) {
+            estado.bases[1] = estado.bases[0];
+            estado.bases[0] = null;
+        }
+    }
+    else if (tipo === 'sac_bunt') {
+        estado.outs++;
+        if(estado.bases[1] && !estado.bases[2]) {
+            estado.bases[2] = estado.bases[1];
+            estado.bases[1] = null;
+        }
+        if(estado.bases[0] && !estado.bases[1]) {
+            estado.bases[1] = estado.bases[0];
+            estado.bases[0] = null;
+        }
+        msj = `${bateador.nombre} toque de sacrificio.`;
+    }
+    else if (tipo === 'balk') {
+        let newBases = [null, null, null];
+        if(estado.bases[0]) newBases[1] = estado.bases[0];
+        if(estado.bases[1]) newBases[2] = estado.bases[1];
+        if(estado.bases[2]) {
+            carreras++;
+            msj = `Balk. Anota ${estado.bases[2]}.`;
+        }
+        estado.bases = newBases;
+        if(!msj) msj = `Balk. Avanzan corredores.`;
+    }
     else if (tipo === 'error') {
         bateador.AB++;
         if(estado.bases[0]) { 
@@ -722,6 +815,53 @@ function atrapadoRobando() {
     estado.historial.push(`🚫 ${corredor} fue capturado robando (CS).`);
 
     if (estado.outs >= 3) {
+        estado.outs = 0; estado.bases = [null, null, null];
+        if (esAlta) { estado.mitad = "Baja"; } else { estado.mitad = "Alta"; estado.inning++; }
+    }
+    dibujar();
+}
+
+function pickoff() {
+    let basesOcupadas = [];
+    if(estado.bases[0]) basesOcupadas.push('1ra');
+    if(estado.bases[1]) basesOcupadas.push('2da');
+    if(estado.bases[2]) basesOcupadas.push('3ra');
+    
+    if(basesOcupadas.length === 0) {
+        alert("No hay corredores en base para pickoff.");
+        return;
+    }
+    
+    let target = -1;
+    if(basesOcupadas.length === 1) {
+        if(estado.bases[0]) target = 0;
+        else if(estado.bases[1]) target = 1;
+        else target = 2;
+    } else {
+        let menu = "¿En qué base es el pickoff?\n\n";
+        let opciones = [];
+        if(estado.bases[0]) { menu += `${opciones.length+1}. 1ra base (${estado.bases[0]})\n`; opciones.push(0); }
+        if(estado.bases[1]) { menu += `${opciones.length+1}. 2da base (${estado.bases[1]})\n`; opciones.push(1); }
+        if(estado.bases[2]) { menu += `${opciones.length+1}. 3ra base (${estado.bases[2]})\n`; opciones.push(2); }
+        
+        let resp = prompt(menu);
+        if(resp === null) return;
+        let idx = parseInt(resp) - 1;
+        if(idx >= 0 && idx < opciones.length) target = opciones[idx];
+        else return;
+    }
+    
+    guardarEstadoParaDeshacer();
+    
+    let corredor = estado.bases[target];
+    estado.bases[target] = null;
+    estado.outs++;
+    
+    let nombreBase = target === 0 ? '1ra' : target === 1 ? '2da' : '3ra';
+    estado.historial.push(`🚫 ${corredor} fuera por pickoff en ${nombreBase}.`);
+    
+    if (estado.outs >= 3) {
+        let esAlta = estado.mitad === "Alta";
         estado.outs = 0; estado.bases = [null, null, null];
         if (esAlta) { estado.mitad = "Baja"; } else { estado.mitad = "Alta"; estado.inning++; }
     }
